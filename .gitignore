@@ -23,3 +23,6 @@ onlyccfa_logo_origin.png
 swjtu.scai/
 # Claude Code
 CLAUDE.md
+
+# Extension.js local session state
+.extension-js
