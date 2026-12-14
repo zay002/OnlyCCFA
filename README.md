@@ -36,9 +36,9 @@ OnlyCCFA 把论文来源标签、作者主页分析和文献整理工具放进�
 
 ### 作者主页
 
-![一作筛选与预印本大神标签的功能示意](./img/demo-author-profile.svg)
+![Google Scholar 作者主页上的 OnlyCCFA 一作筛选与预印本大神标签](./img/demo-author-profile.png)
 
-_功能示意图，使用示例作者和论文数据。_
+_截图仅供参考。_
 
 打开 Google Scholar 或 DBLP 作者主页，点击「只看一作」，再按需要组合 CCF 等标签。面板会显示当前可见数和已加载总数。
 

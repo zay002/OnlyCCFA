@@ -36,9 +36,9 @@ Profile insights cover currently loaded records. Loading more papers updates the
 
 ### Author profiles
 
-![Illustration of first-author filtering and the Preprint superstar badge](./img/demo-author-profile.svg)
+![OnlyCCFA first-author filter and Preprint superstar badge on a Google Scholar profile](./img/demo-author-profile.png)
 
-_Feature illustration using sample authors and papers._
+_Screenshot for reference only._
 
 Open a Google Scholar or DBLP author profile and select “First author only.” Combine it with CCF filters. The panel shows both the visible count and the total loaded count.
 
