@@ -5,7 +5,7 @@
 
 <p align="center">
   <a href="https://github.com/zay002/OnlyCCFA">
-    <img alt="OnlyCCFA version" src="https://img.shields.io/badge/OnlyCCFA-v0.8.1.3-EA4AAA?logo=github&logoColor=%23EA4AAA">
+    <img alt="OnlyCCFA version" src="https://img.shields.io/badge/OnlyCCFA-v0.8.5.2-EA4AAA?logo=github&logoColor=%23EA4AAA">
   </a>
   <a href="https://chromewebstore.google.com/detail/onlyccfa/cgbjdimlhdcjinagiacapnkmhpjkeabh">
     <img alt="Chrome Web Store" src="https://img.shields.io/badge/Chrome%20Web%20Store-OnlyCCFA-4285F4?logo=googlechrome&logoColor=white">
@@ -20,35 +20,44 @@
   <a href="./README.md">中文</a> | English
 </p>
 
-OnlyCCFA is a browser extension for academic search. It adds CCF, CORE/ICORE, JCR, CAS, SCI, EI, TH-CPL, Chinese core journal, field TOP and Chinese research-identity badges directly to Google Scholar, IEEE Xplore, Semantic Scholar, dblp, Connected Papers and Web of Science, so paper screening, BibTeX export and Zotero cleanup take less manual work.
+OnlyCCFA brings venue badges, author profile insights and bibliography tools into academic websites. Filter papers by CCF and other sources, inspect first-author papers and coauthor relationships, then export your selection as BibTeX.
 
-## What It Does
+## Features
 
-- **Author profile insights**: On Google Scholar and DBLP author pages, combine first-author and CCF filters, exclude frequent coauthors, or filter papers by recurring title phrases and benchmark names. Counts cover loaded records. First-author matching supports abbreviated names. Profiles with at least three loaded papers, all preprints, receive a “Preprint superstar” badge.
-- **Shows venue signals at a glance**: CCF A/B/C, CORE A\*/A, JCR Q1/Q2, CAS 1/2/TOP, SCI/EI, TH-CPL, Chinese core journals, SWJTU-derived lists and field TOP badges stay visible as separate sources instead of being collapsed into a vague score.
-- **Filters real search pages**: Google Scholar, Semantic Scholar and IEEE Xplore get a side panel for badge combinations.
-- **Sorts Scholar results by citations**: reorder the current Google Scholar page from high to low or low to high citation count, then restore the original order when needed.
-- **Works well for Chinese research workflows**: Chinese core journals, TH-CPL, CAS/CAE academicians, NSFC Distinguished Young Scholar / Young Scientists Fund A seed names, and context-aware author disambiguation for English Scholar results are supported.
-- **Handles workshops and ambiguous names more carefully**: workshops get their own marker; ECCV, CVPR, ICCV, ICML and other common conference edge cases are covered by regression tests.
-- **Fits the collecting workflow**: Google Scholar deep filtering, profile-page badges, single/batch BibTeX export and Zotero Connector synchronization are built in.
+- **First-author filtering**. On Google Scholar and DBLP author profiles, keep papers where the profile owner is listed first. Matching supports abbreviated names and works with CCF filters.
+- **Coauthor exclusion**. Select a coauthor to hide jointly authored papers, then select the name again to restore them. Explore the remaining papers and research topics.
+- **Research topics and benchmarks**. Explore recurring phrases in paper titles and filter by recognized benchmark or dataset names.
+- **Preprint superstar**. A profile receives this badge when it has at least **3 loaded papers** and all are identified as preprints. The rule uses every loaded record before filtering. Loading a formally published paper removes the badge.
+- **Multiple badge sources and filters**. View CCF A/B/C, CORE/ICORE, JCR, CAS, SCI, EI, TH-CPL, Chinese core journals, SWJTU lists, field TOP and public research-identity badges. Google Scholar, Semantic Scholar and IEEE Xplore include a side panel for combined filters.
+- **Deep filtering and bibliography tools**. On Google Scholar, continue loading search results in batches, sort current results by citation count, export single or multiple BibTeX entries, and pass filtered search results to Zotero Connector.
+
+Profile insights cover currently loaded records. Loading more papers updates the filters and counts. First-author filtering uses the first author in the list. Consult the paper for joint first and corresponding authorship. Topic and benchmark groups use text from paper titles.
 
 ## Preview
 
-| Multi-source badges and filters                                                                       | Deep result pool                                                                                                 |
-| ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| <img src="./img/demo-advanced-source-filters.png" alt="OnlyCCFA advanced source filters" width="420"> | <img src="./img/demo-deep-filter-workflow.png" alt="OnlyCCFA deep filtering Google Scholar results" width="420"> |
+### Author profiles
 
-| Field TOP and Chinese badges                                                                   | Zotero and BibTeX workflow                                                                                           |
-| ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| <img src="./img/demo-field-top-venues.png" alt="OnlyCCFA field top venue filters" width="420"> | <img src="./img/demo-zotero-filtered-connector.png" alt="OnlyCCFA filtered Zotero Connector candidates" width="420"> |
+![Illustration of first-author filtering and the Preprint superstar badge](./img/demo-author-profile.svg)
+
+_Feature illustration using sample authors and papers._
+
+Open a Google Scholar or DBLP author profile and select “First author only.” Combine it with CCF filters or exclude a coauthor. The panel shows both the visible count and the total loaded count.
+
+### Search and bibliography tools
+
+| Combine source filters                                                                                     | Deep filtering in batches                                                                                |
+| ---------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| <img src="./img/demo-advanced-source-filters.png" alt="Combined CCF and other source filters" width="420"> | <img src="./img/demo-deep-filter-workflow.png" alt="Google Scholar deep-filter result pool" width="420"> |
+
+| Field TOP and Chinese research badges                                                               | Zotero and BibTeX                                                                                            |
+| --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| <img src="./img/demo-field-top-venues.png" alt="Field TOP and Chinese research badges" width="420"> | <img src="./img/demo-zotero-filtered-connector.png" alt="Zotero Connector with filtered papers" width="420"> |
 
 ## Install
 
-Install the stable version from the Chrome Web Store:
+Install the store version for automatic browser updates. [Chrome Web Store](https://chromewebstore.google.com/detail/onlyccfa/cgbjdimlhdcjinagiacapnkmhpjkeabh)
 
-[OnlyCCFA - Chrome Web Store](https://chromewebstore.google.com/detail/onlyccfa/cgbjdimlhdcjinagiacapnkmhpjkeabh)
-
-GitHub Releases usually update faster. To test new builds early, download the release zip, open `chrome://extensions`, enable developer mode and load it as an unpacked extension.
+The current GitHub version is **0.8.5.2** and includes the author profile features above. Download and extract the ZIP, enable Developer mode at `chrome://extensions`, choose “Load unpacked,” and select the folder containing `manifest.json`. [Download 0.8.5.2](https://github.com/zay002/OnlyCCFA/releases/download/v0.8.5.2/OnlyCCFA-0.8.5.2.zip)
 
 ## Data
 

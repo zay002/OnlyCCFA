@@ -143,24 +143,6 @@ function scale(value, min, max, start, end) {
   return start + ((value - min) / (max - min)) * (end - start);
 }
 
-function handDrawnLine(points, jitterY = 0) {
-  if (points.length === 0) {
-    return "";
-  }
-  if (points.length === 1) {
-    const point = points[0];
-    return `M ${point.x.toFixed(1)} ${(point.y + jitterY).toFixed(1)} l 0.1 0`;
-  }
-
-  return points
-    .map((point, index) => {
-      const jitter = index % 2 === 0 ? jitterY : -jitterY;
-      const command = index === 0 ? "M" : "L";
-      return `${command} ${point.x.toFixed(1)} ${(point.y + jitter).toFixed(1)}`;
-    })
-    .join(" ");
-}
-
 function generateSvg(stats) {
   const width = 720;
   const height = 220;
@@ -191,8 +173,6 @@ function generateSvg(stats) {
   const polyline = points
     .map((point) => `${point.x.toFixed(1)},${point.y.toFixed(1)}`)
     .join(" ");
-  const sketchLineA = handDrawnLine(points, 0.8);
-  const sketchLineB = handDrawnLine(points, -0.7);
   const ticks = [0, 0.5, 1].map((ratio) => {
     const value = Math.round(minValue + (maxValue - minValue) * (1 - ratio));
     const y = pad.top + chartHeight * ratio;
@@ -207,27 +187,6 @@ function generateSvg(stats) {
       y + 4
     }" text-anchor="end" fill="#57534e" font-size="11">${value}</text></g>`;
   });
-  const dots = points
-    .map(
-      (point) =>
-        `<g><circle cx="${point.x.toFixed(1)}" cy="${point.y.toFixed(
-          1,
-        )}" r="4.3" fill="#fff7ed" stroke="#1d4ed8" stroke-width="2"><title>${escapeXml(
-          point.date,
-        )}: ${point.users} users</title></circle><path d="M ${(
-          point.x - 4
-        ).toFixed(
-          1,
-        )} ${(point.y + 1).toFixed(1)} C ${(point.x - 1).toFixed(1)} ${(
-          point.y - 5
-        ).toFixed(1)}, ${(point.x + 5).toFixed(1)} ${(point.y - 2).toFixed(
-          1,
-        )}, ${(point.x + 3).toFixed(1)} ${(point.y + 4).toFixed(
-          1,
-        )}" fill="none" stroke="#1d4ed8" stroke-width="1.2"/></g>`,
-    )
-    .join("");
-
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Chrome Web Store users trend">
   <rect width="${width}" height="${height}" rx="8" fill="#fffdf7"/>
   <path d="M 11 8 C 190 3, 512 7, 710 11 M 714 11 C 717 74, 715 151, 711 211 M 708 214 C 523 218, 177 216, 12 211 M 9 211 C 4 145, 7 78, 11 8" fill="none" stroke="#292524" stroke-width="1.3" opacity="0.7"/>
@@ -249,9 +208,7 @@ function generateSvg(stats) {
   }, ${pad.left + chartWidth} ${
     pad.top + chartHeight + 1
   }" fill="none" stroke="#292524" stroke-width="1.4"/>
-  <path d="${sketchLineA}" fill="none" stroke="#2563eb" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="${sketchLineB}" fill="none" stroke="#60a5fa" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
-  ${dots}
+  <polyline points="${polyline}" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="${pad.left}" y="${height - 14}" fill="#57534e" font-family="'Comic Sans MS', 'Segoe Print', cursive" font-size="11">${escapeXml(
     stats[0]?.date || "",
   )}</text>

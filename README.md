@@ -5,7 +5,7 @@
 
 <p align="center">
   <a href="https://github.com/zay002/OnlyCCFA">
-    <img alt="OnlyCCFA version" src="https://img.shields.io/badge/OnlyCCFA-v0.8.1.3-EA4AAA?logo=github&logoColor=%23EA4AAA">
+    <img alt="OnlyCCFA version" src="https://img.shields.io/badge/OnlyCCFA-v0.8.5.2-EA4AAA?logo=github&logoColor=%23EA4AAA">
   </a>
   <a href="https://chromewebstore.google.com/detail/onlyccfa/cgbjdimlhdcjinagiacapnkmhpjkeabh">
     <img alt="Chrome Web Store" src="https://img.shields.io/badge/Chrome%20Web%20Store-OnlyCCFA-4285F4?logo=googlechrome&logoColor=white">
@@ -20,35 +20,44 @@
   中文 | <a href="./README_en.md">English</a>
 </p>
 
-OnlyCCFA 是一个科研检索浏览器扩展。它把 CCF、CORE/ICORE、JCR、中科院分区、SCI、EI、TH-CPL、中文核心、方向 TOP 和中文科研身份信号直接放进 Google Scholar、IEEE Xplore、Semantic Scholar、dblp、Connected Papers 和 Web of Science，让论文筛选、引用导出和 Zotero 整理少一点重复劳动。
+OnlyCCFA 把论文来源标签、作者主页分析和文献整理工具放进学术网站。检索时按 CCF 和其他来源筛论文，进入作者主页后只看一作、排除合作者，再把选中的结果导出为 BibTeX。
 
-## 你会得到什么
+## 现有功能
 
-- **学术主页透视**：在 Google Scholar 和 DBLP 作者主页只看一作、组合 CCF 筛选、排除高频合作者，或按重复出现的主题短语与 Benchmark 名称筛论文。统计基于已加载条目，一作筛选支持姓名缩写；已加载至少 3 篇论文且全部为预印本时显示「预印本大神」标签。
-- **一眼看清 venue 信号**：CCF A/B/C、CORE A\*/A、JCR Q1/Q2、中科院 1区/2区/TOP、SCI/EI、TH-CPL、中文核心、SWJTU 目录和多个方向 TOP 标签并列展示，不合成含糊总分。
-- **直接筛选当前检索结果**：Google Scholar、Semantic Scholar 和 IEEE Xplore 支持侧边筛选面板，可按标签组合过滤。
-- **按引用数重排 Scholar 页面**：在 Google Scholar 当前页按引用数从高到低或从低到高排序，也可以一键恢复默认顺序。
-- **更适合中文科研场景**：覆盖中文核心、TH-CPL、两院院士、国家杰青/青年科学基金 A 类种子名单，并在英文 Scholar 结果中结合题名、合作者和关键词消歧作者身份。
-- **少踩 workshop 和缩写歧义坑**：workshop 单独标记；ECCV、CVPR、ICCV、ICML 等常见会议有回归测试保护，尽量避免把简称、LNCS 或异步回退误识别成错误标签。
-- **面向整理工作流**：支持 Google Scholar 深度筛选、个人主页标注、单篇/批量 BibTeX 导出，并让 Zotero Connector 只看到筛选后的候选结果。
+- **只看一作**。在 Google Scholar 和 DBLP 作者主页按首位署名筛论文，支持姓名缩写，并可叠加 CCF 筛选。
+- **排除高频合作者**。点击合作者姓名隐藏共同署名的论文，再次点击恢复，查看剩余论文和研究线索。
+- **研究线索与 Benchmark**。聚合标题中重复出现的主题短语，标记可识别的 Benchmark 或数据集名称，点击分组查看对应论文。
+- **预印本大神**。作者主页已加载至少 **3 篇**论文且全部被识别为预印本时显示。判断覆盖筛选前的全部已加载条目，加载到正式发表论文后会自动移除标签。
+- **多来源标签与筛选**。展示 CCF A/B/C、CORE/ICORE、JCR、中科院分区、SCI、EI、TH-CPL、中文核心、SWJTU 目录、方向 TOP，以及公开作者身份标签。Google Scholar、Semantic Scholar 和 IEEE Xplore 支持侧边筛选面板。
+- **深度筛选与文献整理**。Google Scholar 支持分批继续加载检索结果、按引用数重排当前结果、单篇或批量导出 BibTeX，并让 Zotero Connector 获取筛选后的搜索结果。
 
-## 效果预览
+主页分析基于当前已加载的条目。点击网站的加载更多后，筛选与统计随之更新。一作采用首位署名口径，共一与通讯信息可在论文原文中查看。研究线索与 Benchmark 分组使用标题中的文字。
 
-| 多来源标签与筛选                                                                                      | 深度筛选结果池                                                                                                   |
-| ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| <img src="./img/demo-advanced-source-filters.png" alt="OnlyCCFA advanced source filters" width="420"> | <img src="./img/demo-deep-filter-workflow.png" alt="OnlyCCFA deep filtering Google Scholar results" width="420"> |
+## 功能展示
 
-| 方向 TOP 与中文标签                                                                            | Zotero 与 BibTeX 工作流                                                                                              |
-| ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| <img src="./img/demo-field-top-venues.png" alt="OnlyCCFA field top venue filters" width="420"> | <img src="./img/demo-zotero-filtered-connector.png" alt="OnlyCCFA filtered Zotero Connector candidates" width="420"> |
+### 作者主页
+
+![一作筛选与预印本大神标签的功能示意](./img/demo-author-profile.svg)
+
+_功能示意图，使用示例作者和论文数据。_
+
+打开 Google Scholar 或 DBLP 作者主页，点击「只看一作」，再按需要组合 CCF 等标签或排除合作者。面板会显示当前可见数和已加载总数。
+
+### 检索与整理
+
+| 组合来源标签筛论文                                                                               | 分批深度筛选                                                                                              |
+| ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| <img src="./img/demo-advanced-source-filters.png" alt="组合 CCF 和其他来源筛选条件" width="420"> | <img src="./img/demo-deep-filter-workflow.png" alt="Google Scholar 分批加载与深度筛选结果池" width="420"> |
+
+| 方向 TOP 与中文科研标签                                                                   | Zotero 与 BibTeX                                                                                         |
+| ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| <img src="./img/demo-field-top-venues.png" alt="方向 TOP 与中文科研标签展示" width="420"> | <img src="./img/demo-zotero-filtered-connector.png" alt="Zotero Connector 获取筛选后的论文" width="420"> |
 
 ## 安装
 
-推荐从 Chrome Web Store 安装稳定版本：
+从 Chrome Web Store 安装商店版本，后续通过浏览器自动更新。[Chrome Web Store](https://chromewebstore.google.com/detail/onlyccfa/cgbjdimlhdcjinagiacapnkmhpjkeabh)
 
-[OnlyCCFA - Chrome Web Store](https://chromewebstore.google.com/detail/onlyccfa/cgbjdimlhdcjinagiacapnkmhpjkeabh)
-
-GitHub Release 通常更新更快。想提前测试新功能时，可以下载 release zip，在 `chrome://extensions` 开启开发者模式后用 `Load unpacked(加载未打包的扩展程序)` 加载。
+当前 GitHub 版本为 **0.8.5.2**，包含上述作者主页功能。下载 ZIP 并解压，在 `chrome://extensions` 开启开发者模式，点击「加载已解压的扩展程序」，选择包含 `manifest.json` 的目录。[下载 0.8.5.2](https://github.com/zay002/OnlyCCFA/releases/download/v0.8.5.2/OnlyCCFA-0.8.5.2.zip)
 
 ## 数据来源
 

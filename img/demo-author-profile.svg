@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="460" viewBox="0 0 1080 460" role="img" aria-labelledby="title description">
+  <title id="title">OnlyCCFA author profile insights</title>
+  <desc id="description">Illustration with sample data. First-author filtering keeps three of six papers. A separate profile with three preprints receives the Preprint superstar badge.</desc>
+  <rect width="1080" height="460" rx="12" fill="#f6f8fb"/>
+  <g font-family="Segoe UI, Arial, sans-serif" fill="#172536">
+    <text x="28" y="36" font-size="20" font-weight="700">Author profile insights</text>
+    <text x="1052" y="35" text-anchor="end" font-size="12" fill="#61738b">OnlyCCFA · Sample data</text>
+    <rect x="24" y="58" width="650" height="378" rx="8" fill="#fff" stroke="#d8e2ef"/>
+    <text x="44" y="89" font-size="18" font-weight="700">Alex Chen</text>
+    <rect x="44" y="104" width="610" height="140" rx="6" fill="#f1f6fc" stroke="#cddaea"/>
+    <text x="58" y="130" font-size="16" font-weight="700">Author profile insights</text>
+    <text x="58" y="152" font-size="12" fill="#42566f">3 shown / 6 loaded</text>
+    <rect x="58" y="164" width="54" height="30" rx="5" fill="#fff" stroke="#a9bed6"/>
+    <text x="85" y="184" text-anchor="middle" font-size="12" fill="#254c77">All 6</text>
+    <rect x="120" y="164" width="133" height="30" rx="5" fill="#254c77"/>
+    <text x="186" y="184" text-anchor="middle" font-size="12" fill="#fff">First author only 3</text>
+    <rect x="261" y="164" width="159" height="30" rx="5" fill="#fff" stroke="#a9bed6"/>
+    <text x="340" y="184" text-anchor="middle" font-size="12" fill="#254c77">Other author positions 3</text>
+    <rect x="58" y="203" width="302" height="28" rx="5" fill="#fff" stroke="#a9bed6"/>
+    <text x="70" y="222" font-size="12" fill="#254c77">Exclude frequent coauthor · Morgan Lee · 4</text>
+    <g font-size="14" fill="#254c77">
+      <text x="44" y="274">Efficient retrieval for scientific documents</text>
+      <text x="44" y="329">Learning to rank with limited supervision</text>
+      <text x="44" y="384">Evaluating retrieval on BEIR</text>
+    </g>
+    <g font-size="12" fill="#61738b">
+      <text x="44" y="295">A Chen, M Lee</text>
+      <text x="44" y="350">A Chen, R Park</text>
+      <text x="44" y="405">A Chen, M Lee</text>
+    </g>
+    <path d="M 44 310 H 654 M 44 365 H 654" stroke="#edf1f6"/>
+    <rect x="704" y="58" width="352" height="378" rx="8" fill="#fff" stroke="#d8e2ef"/>
+    <text x="724" y="89" font-size="18" font-weight="700">Taylor Lin</text>
+    <rect x="724" y="104" width="312" height="102" rx="6" fill="#f1f6fc" stroke="#cddaea"/>
+    <text x="738" y="130" font-size="16" font-weight="700">Author profile insights</text>
+    <rect x="738" y="141" width="132" height="24" rx="12" fill="#fff2d9" stroke="#e4c58b"/>
+    <text x="804" y="157" text-anchor="middle" font-size="12" font-weight="600" fill="#694914">Preprint superstar</text>
+    <text x="738" y="188" font-size="12" fill="#42566f">3 shown / 3 loaded</text>
+    <g font-size="14" fill="#254c77">
+      <text x="724" y="238">Reasoning with compact models</text>
+      <text x="724" y="293">Learning from synthetic tasks</text>
+      <text x="724" y="348">Measuring generalization</text>
+    </g>
+    <g font-size="12" fill="#61738b">
+      <text x="724" y="259">T Lin · arXiv preprint</text>
+      <text x="724" y="314">T Lin, S Kim · arXiv preprint</text>
+      <text x="724" y="369">T Lin, R Park · arXiv preprint</text>
+      <text x="724" y="411">At least 3 loaded papers · All preprints</text>
+    </g>
+    <path d="M 724 274 H 1036 M 724 329 H 1036" stroke="#edf1f6"/>
+  </g>
+</svg>
