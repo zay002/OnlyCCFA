@@ -43,6 +43,25 @@ const onlyccfaI18n = {
       deepStopped: "深度筛选停止：{message}。",
       deepCleared: "已清空深筛结果池。",
       stats: "{shown}/{total} 显示 | {hidden} 隐藏 | {unmatched} 未识别",
+      profileTitle: "学术主页透视",
+      profileCoverage: "显示 {visible} / 已加载 {loaded} 条",
+      profileAll: "全部",
+      profileFirst: "只看一作",
+      profilePossible: "疑似一作",
+      profileOther: "其他署名",
+      profileUnknown: "待核对",
+      profileExcludeTop: "排除高频合作者 · {name}",
+      profileRestore: "恢复显示 · {name}",
+      profileCollaborators: "合作者",
+      profileCollaboratorsNote:
+        "按已加载条目的署名统计。点击姓名排除对应条目，再点击恢复。",
+      profileTopics: "研究线索",
+      profileTopicsNote: "按反复出现在标题中的短语聚合。点击查看对应论文。",
+      profileBenchmarks: "重复出现的 Benchmark",
+      profileBenchmarksNote:
+        "根据标题中的评测或数据集名称匹配。点开论文核对具体用途和评测设置。",
+      profileRoleNote:
+        "一作按首位署名统计。疑似一作仅匹配到姓氏和名字首字母。共一与通讯以原文为准。",
     },
     en: {
       title: "OnlyCCFA",
@@ -87,6 +106,26 @@ const onlyccfaI18n = {
       deepStopped: "Deep filter stopped: {message}.",
       deepCleared: "Deep result pool cleared.",
       stats: "{shown}/{total} shown | {hidden} hidden | {unmatched} unmatched",
+      profileTitle: "Author profile insights",
+      profileCoverage: "{visible} shown / {loaded} loaded",
+      profileAll: "All",
+      profileFirst: "First author only",
+      profilePossible: "Possible first author",
+      profileOther: "Other author positions",
+      profileUnknown: "Unverified",
+      profileExcludeTop: "Exclude frequent coauthor · {name}",
+      profileRestore: "Show papers with · {name}",
+      profileCollaborators: "Coauthors",
+      profileCollaboratorsNote:
+        "Counts use loaded records. Select a name to exclude those records and select it again to restore them.",
+      profileTopics: "Research topics",
+      profileTopicsNote:
+        "Groups use recurring phrases in titles. Select a phrase to see the matching papers.",
+      profileBenchmarks: "Recurring benchmarks",
+      profileBenchmarksNote:
+        "Matches use benchmark or dataset names in titles. Open the paper to check how it was used and how it was evaluated.",
+      profileRoleNote:
+        "First author means first listed. Possible first author matches use surname and initials. See the paper for joint first and corresponding authorship.",
     },
   },
 

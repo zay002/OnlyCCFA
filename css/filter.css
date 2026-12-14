@@ -289,3 +289,91 @@
   font-size: 11px;
   line-height: 1.35;
 }
+.onlyccfa-profile {
+  box-sizing: border-box;
+  color: #172536;
+  background: #f1f6fc;
+  border: 1px solid #cddaea;
+  border-inline-start: 4px solid #315e91;
+  border-radius: 6px;
+  margin: 12px 0;
+  padding: 12px 14px;
+  font:
+    13px/1.5 system-ui,
+    sans-serif;
+}
+
+.onlyccfa-profile h2 {
+  color: inherit;
+  font:
+    700 16px/1.4 system-ui,
+    sans-serif;
+  margin: 0;
+}
+
+.onlyccfa-profile p,
+.onlyccfa-profile small {
+  display: block;
+  font-size: 12px;
+  margin: 5px 0;
+  color: #42566f;
+}
+
+.onlyccfa-profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.onlyccfa-profile button {
+  box-sizing: border-box;
+  min-height: 30px;
+  max-width: 100%;
+  padding: 3px 8px;
+  color: #254c77;
+  background: #fff;
+  border: 1px solid #a9bed6;
+  border-radius: 5px;
+  cursor: pointer;
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+
+.onlyccfa-profile button:hover {
+  border-color: #315e91;
+}
+
+.onlyccfa-profile button[aria-pressed="true"] {
+  color: #fff;
+  background: #254c77;
+  border-color: #254c77;
+}
+
+.onlyccfa-profile :is(button, summary):focus-visible {
+  outline: 2px solid #254c77;
+  outline-offset: 2px;
+}
+
+.onlyccfa-profile details {
+  border-top: 1px solid #cddaea;
+  margin-top: 8px;
+  padding-top: 5px;
+}
+
+.onlyccfa-profile summary {
+  color: #254c77;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.onlyccfa-profile-benchmark {
+  display: inline-block;
+  margin-inline: 4px;
+  padding-inline: 5px;
+  color: #694914;
+  background: #fff2d9;
+  border-radius: 4px;
+  font:
+    600 11px/1.6 system-ui,
+    sans-serif;
+}

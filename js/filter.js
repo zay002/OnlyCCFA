@@ -59,6 +59,10 @@ const filter = {
     this.settings = this.loadSettings(this.siteConfig);
     this.currentFilter = this.settings.selectedRanks[0] || "ALL";
     this.siteConfig.hideUnranked = this.settings.hideUnranked;
+    this.authorProfile =
+      typeof authorProfile === "undefined"
+        ? null
+        : authorProfile.mount(this.siteConfig, () => this.applyFilter());
     this.createFilterButtons();
     this.bindEvents();
     this.applyFilter();
@@ -67,13 +71,19 @@ const filter = {
 
   getSiteConfig(hostname, pathname) {
     if (hostname.startsWith("dblp")) {
+      const isProfile = pathname.startsWith("/pid/");
       return {
         site: "dblp",
         defaultFilter: "ALL",
-        entrySelector: "#completesearch-publs > div > ul > li",
-        triggerSelector: "#completesearch-publs",
+        entrySelector: isProfile
+          ? "li.entry:has(cite .title)"
+          : "#completesearch-publs > div > ul > li",
+        triggerSelector: isProfile
+          ? "#publ-section, #main"
+          : "#completesearch-publs",
         hideUnranked: false,
-        observeMutations: false,
+        observeMutations: isProfile,
+        strictRankFilter: isProfile,
       };
     }
 
@@ -304,7 +314,7 @@ const filter = {
       observer.observe(target, { childList: true, subtree: true });
     }
 
-    if (this.siteConfig.site === "scholarCitations") {
+    if (this.siteConfig.site === "scholarCitations" || this.authorProfile) {
       return;
     }
 
@@ -339,6 +349,7 @@ const filter = {
       entry,
       shouldShow: this.shouldShowEntry(entry, state),
     }));
+    this.authorProfile?.apply(visibility, this.settings.language);
 
     if (this.siteConfig.site === "scholar") {
       this.applyScholarDomFilter(

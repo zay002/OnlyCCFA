@@ -12,6 +12,10 @@ OnlyCCFA 会在受支持的网站中读取当前页面上已经显示的论文�
 
 OnlyCCFA reads paper titles, authors, years, journal names, conference names, result links and rank badges that are already visible on supported search-result pages.
 
+学术主页透视在浏览器内使用 Google Scholar 或 DBLP 作者主页已加载的作者姓名、公开作者链接和论文标题计算筛选结果。此功能在本地运行，筛选状态只在当前页面保留。
+
+Author profile insights use public author names, profile links and titles from records already loaded on Google Scholar or DBLP profiles. This feature runs locally in the browser and keeps its filter state on the current page.
+
 Supported sites include dblp, Google Scholar, Connected Papers, Semantic Scholar and Web of Science.
 
 ## 使用方式 / How the information is used
