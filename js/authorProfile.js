@@ -20,6 +20,17 @@ const authorProfile = {
     );
   },
 
+  scholarNameKeys(value) {
+    const keys = new Set([this.nameKey(value)]);
+    const latin = value.replace(/[^\p{Script=Latin}\p{M}\s.'’-]+/gu, " ");
+    const han = value.match(/\p{Script=Han}+/gu)?.join("") || "";
+    if (han) {
+      keys.add(this.nameKey(latin));
+      keys.add(han);
+    }
+    return Array.from(keys).filter(Boolean);
+  },
+
   dblpId(value) {
     return (
       value?.match(/(?:^|\/)pid\/([\w/-]+?)(?:\.html)?\/?(?:[?#].*)?$/)?.[1] ||
@@ -28,19 +39,49 @@ const authorProfile = {
   },
 
   isAbbreviatedMatch(name, owner) {
-    const candidate = name.split(" ");
-    const full = owner.split(" ");
-    return (
-      candidate.length > 1 &&
-      candidate.length === full.length &&
-      candidate.some(
-        (part, index) => part.length === 1 && full[index].length > 1,
-      ) &&
-      candidate.every(
-        (part, index) =>
-          part === full[index] ||
-          (part.length === 1 && full[index].startsWith(part)),
-      )
+    const fold = (key) =>
+      key.normalize("NFD").replace(/(\p{Script=Latin})\p{M}+/gu, "$1");
+    const normalizedName = fold(name);
+    const normalizedOwner = fold(owner);
+    if (normalizedName === normalizedOwner) return true;
+    const candidate = normalizedName.split(" ");
+    const full = normalizedOwner.split(" ");
+    if (candidate.length < 2 || full.length < 2) return false;
+
+    const givenNamesMatch = (short, long) => {
+      const knownInitials = long.map((part) => part[0]).join("");
+      if (short.length === 1 && /^[a-z]{1,3}$/.test(short[0])) {
+        if (short[0] === knownInitials) return true;
+      }
+      let index = 0;
+      return short.every((part, position) => {
+        while (index < long.length) {
+          const known = long[index++];
+          if (
+            part === known ||
+            (/^[a-z]$/.test(part) && known.startsWith(part))
+          ) {
+            return true;
+          }
+          // Both lists must establish the first given name before skipping a middle name.
+          if (position === 0) return false;
+        }
+        return false;
+      });
+    };
+    const orientations = (parts) => [
+      [parts.at(-1), parts.slice(0, -1)],
+      [parts[0], parts.slice(1)],
+    ];
+    return orientations(candidate).some(
+      ([surname, given]) =>
+        surname.length > 1 &&
+        orientations(full).some(
+          ([otherSurname, otherGiven]) =>
+            surname === otherSurname &&
+            (givenNamesMatch(given, otherGiven) ||
+              givenNamesMatch(otherGiven, given)),
+        ),
     );
   },
 
@@ -61,12 +102,16 @@ const authorProfile = {
           }),
         )
       : source.split(",").map((name) => ({ name: name.trim(), id: "" }));
+    const ownerKeys = owner.keys || [owner.key];
     const isOwner = (author) =>
       Boolean(
         author.id && owner.id
           ? author.id === owner.id
-          : author.key && author.key === owner.key,
+          : author.key && ownerKeys.includes(author.key),
       );
+    const resemblesOwner = (author) =>
+      !isDblp &&
+      ownerKeys.some((key) => this.isAbbreviatedMatch(author.key, key));
     const slots = authors.map((author) => ({
       ...author,
       key: this.nameKey(author.name),
@@ -77,11 +122,7 @@ const authorProfile = {
     if (first?.key && !/…|\.{2,}/.test(first.name)) {
       if (matches.length === 1) {
         position = first === matches[0] ? "first" : "other";
-      } else if (
-        !isDblp &&
-        matches.length === 0 &&
-        this.isAbbreviatedMatch(first.key, owner.key)
-      ) {
+      } else if (!isDblp && matches.length === 0 && resemblesOwner(first)) {
         position = "possible";
       }
     }
@@ -90,7 +131,7 @@ const authorProfile = {
         author.key &&
         !isOwner(author) &&
         !/…|\.{2,}/.test(author.name) &&
-        (isDblp || !this.isAbbreviatedMatch(author.key, owner.key)),
+        !resemblesOwner(author),
     );
     return { position, collaborators };
   },
@@ -143,10 +184,18 @@ const authorProfile = {
       badge.textContent = Array.from(benchmarks.values()).join(" · ");
       titleNode.after(badge);
     }
+    const authors = this.readAuthors(entry, owner, isDblp);
+    let possibleLabel;
+    if (titleNode && authors.position === "possible") {
+      possibleLabel = document.createElement("span");
+      possibleLabel.className = "onlyccfa-profile-byline";
+      titleNode.after(possibleLabel);
+    }
     return {
       benchmarks,
       phrases: this.titlePhrases(title),
-      ...this.readAuthors(entry, owner, isDblp),
+      possibleLabel,
+      ...authors,
     };
   },
 
@@ -172,12 +221,13 @@ const authorProfile = {
     const profileName = document.querySelector(
       isDblp ? "#headline h1, h1" : "#gsc_prf_in",
     );
+    const name =
+      profileName?.querySelector(".name")?.textContent ||
+      profileName?.textContent ||
+      "";
     const owner = {
-      key: this.nameKey(
-        profileName?.querySelector(".name")?.textContent ||
-          profileName?.textContent ||
-          "",
-      ),
+      key: this.nameKey(name),
+      keys: isDblp ? undefined : this.scholarNameKeys(name),
       id: isDblp ? this.dblpId(window.location.pathname) : "",
     };
     if (!owner.id && !owner.key) return null;
@@ -206,7 +256,13 @@ class AuthorProfilePanel {
           authorProfile.readPaper(entry, this.owner, this.isDblp),
         );
       }
-      return this.cache.get(entry);
+      const paper = this.cache.get(entry);
+      if (paper.possibleLabel) {
+        const label = onlyccfaI18n.t(language, "profilePossible");
+        if (paper.possibleLabel.textContent !== label)
+          paper.possibleLabel.textContent = label;
+      }
+      return paper;
     });
     if (!this.panel) {
       const first = visibility[0].entry;
@@ -234,9 +290,7 @@ class AuthorProfilePanel {
     );
     const excludedPapers = new Set(excludedGroup?.papers);
     const cohort = rankMatches.filter((paper) => !excludedPapers.has(paper));
-    const roleMatches = cohort.filter(
-      (paper) => this.role === "all" || paper.position === this.role,
-    );
+    const roleMatches = cohort.filter((paper) => this.matchesRole(paper));
     const groups = [
       ...authorProfile
         .summarize(roleMatches, (paper) => paper.benchmarks)
@@ -269,6 +323,14 @@ class AuthorProfilePanel {
       visible,
       language,
     });
+  }
+
+  matchesRole(paper) {
+    return (
+      this.role === "all" ||
+      paper.position === this.role ||
+      (this.role === "first" && paper.position === "possible")
+    );
   }
 
   handleClick(event) {
@@ -310,6 +372,11 @@ class AuthorProfilePanel {
     cohort.forEach((paper) => {
       roles[paper.position] += 1;
     });
+    roles.first += roles.possible;
+    const firstFilteredOut =
+      this.role === "first" && !roles.first
+        ? papers.filter((paper) => this.matchesRole(paper)).length
+        : 0;
     const collaborators = collaboration.slice(0, 5);
     if (excludedGroup && !collaborators.includes(excludedGroup))
       collaborators.push(excludedGroup);
@@ -317,6 +384,7 @@ class AuthorProfilePanel {
       language,
       papers.length,
       visible.size,
+      firstFilteredOut,
       roles,
       this.role,
       this.excluded,
@@ -387,6 +455,14 @@ class AuthorProfilePanel {
       );
     }
     this.panel.replaceChildren(heading, status, roleButtons);
+    if (firstFilteredOut) {
+      this.panel.append(
+        create(
+          "small",
+          t("profileFirstFilteredOut", { count: firstFilteredOut }),
+        ),
+      );
+    }
     const mostFrequent = collaboration[0];
     if (mostFrequent) {
       const current = excludedGroup || mostFrequent;

@@ -61,7 +61,9 @@ const onlyccfaI18n = {
       profileBenchmarksNote:
         "根据标题中的评测或数据集名称匹配。点开论文核对具体用途和评测设置。",
       profileRoleNote:
-        "一作按首位署名统计。疑似一作仅匹配到姓氏和名字首字母。共一与通讯以原文为准。",
+        "一作按首位署名筛选，包含标明「疑似一作」的姓名变体。共一与通讯以原文为准。",
+      profileFirstFilteredOut:
+        "已加载的论文中有 {count} 条匹配一作，当前其他筛选条件将它们隐藏了。",
     },
     en: {
       title: "OnlyCCFA",
@@ -125,7 +127,9 @@ const onlyccfaI18n = {
       profileBenchmarksNote:
         "Matches use benchmark or dataset names in titles. Open the paper to check how it was used and how it was evaluated.",
       profileRoleNote:
-        "First author means first listed. Possible first author matches use surname and initials. See the paper for joint first and corresponding authorship.",
+        "First author uses the first listing and includes name variants marked “Possible first author.” See the paper for joint first and corresponding authorship.",
+      profileFirstFilteredOut:
+        "The loaded list contains {count} first-author matches. Your other filters hide them.",
     },
   },
 

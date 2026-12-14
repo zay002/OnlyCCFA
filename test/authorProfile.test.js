@@ -7,7 +7,7 @@ const document = {
 };
 const { authorProfile, AuthorProfilePanel } = vm.runInNewContext(
   `${fs.readFileSync("js/authorProfile.js", "utf8")}; ({authorProfile, AuthorProfilePanel});`,
-  { document },
+  { document, onlyccfaI18n: { t: (_language, key) => key } },
 );
 
 function scholarPaper(title, names) {
@@ -15,7 +15,14 @@ function scholarPaper(title, names) {
     querySelector(selector) {
       if (selector === ".gsc_a_t .gs_gray") return { textContent: names };
       if (selector === ".gsc_a_at") {
-        return { textContent: title, after: (badge) => (this.badge = badge) };
+        return {
+          textContent: title,
+          after: (badge) => {
+            if (badge.className === "onlyccfa-profile-byline")
+              this.byline = badge;
+            else this.badge = badge;
+          },
+        };
       }
       return null;
     },
@@ -88,6 +95,30 @@ for (const [names, expected] of [
   );
 }
 
+for (const [profile, names, expected] of [
+  ["Ashish Vaswani", "A Vaswani, N Shazeer, N Parmar, ...", "possible"],
+  ["Ashish Vaswani", "P Shaw, J Uszkoreit, A Vaswani", "unknown"],
+  ["Daniel S. Weld", "DS Weld, Bob Li", "possible"],
+  ["Daniel S. Weld", "D Weld, Bob Li", "possible"],
+  ["Daniel S. Weld", "D J Weld, Bob Li", "unknown"],
+  ["José García", "J Garcia, Bob Li", "possible"],
+  ["Kaiming He 何恺明", "K He, X Zhang", "possible"],
+  ["何恺明（Kaiming He）", "He K, X Zhang", "possible"],
+  ["何恺明（Kaiming He）", "何恺明, X Zhang", "first"],
+  ["Alice Chen", "Bob Chen, Pat Ng", "unknown"],
+  ["Alice Chen", "A Chen, Alice Chen", "other"],
+]) {
+  assert.equal(
+    authorProfile.readAuthors(
+      scholarPaper("", names),
+      { keys: authorProfile.scholarNameKeys(profile) },
+      false,
+    ).position,
+    expected,
+    `${profile}: ${names}`,
+  );
+}
+
 const first = scholarPaper(
   "Low-resource retrieval on MMLU-Pro",
   "Alice Chen, Bob Li",
@@ -136,8 +167,10 @@ assert.ok(
 );
 
 panel.role = "first";
-assert.deepEqual(show(entries), [first, second, fourth]);
+assert.deepEqual(show(entries), [first, second, possible, fourth]);
+assert.equal(possible.byline.textContent, "profilePossible");
 assert.deepEqual(show(entries, [second, third]), [second]);
+assert.deepEqual(show(entries, [third]), []);
 panel.role = "possible";
 assert.deepEqual(show(entries), [possible]);
 

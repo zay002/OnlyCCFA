@@ -366,7 +366,8 @@
   font-weight: 600;
 }
 
-.onlyccfa-profile-benchmark {
+.onlyccfa-profile-benchmark,
+.onlyccfa-profile-byline {
   display: inline-block;
   margin-inline: 4px;
   padding-inline: 5px;
@@ -376,4 +377,9 @@
   font:
     600 11px/1.6 system-ui,
     sans-serif;
+}
+
+.onlyccfa-profile-byline {
+  color: #344b62;
+  background: #e9f0f7;
 }

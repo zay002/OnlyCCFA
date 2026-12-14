@@ -24,7 +24,7 @@ OnlyCCFA is a browser extension for academic search. It adds CCF, CORE/ICORE, JC
 
 ## What It Does
 
-- **Author profile insights (0.8.5)**: On Google Scholar and DBLP author pages, combine first-author and CCF filters, exclude frequent coauthors, or filter papers by recurring title phrases and benchmark names. Counts cover loaded records. Google Scholar matches based on initials appear under “Possible first author.”
+- **Author profile insights**: On Google Scholar and DBLP author pages, combine first-author and CCF filters, exclude frequent coauthors, or filter papers by recurring title phrases and benchmark names. Counts cover loaded records. The first-author view includes Google Scholar name variations marked “Possible first author.”
 - **Shows venue signals at a glance**: CCF A/B/C, CORE A\*/A, JCR Q1/Q2, CAS 1/2/TOP, SCI/EI, TH-CPL, Chinese core journals, SWJTU-derived lists and field TOP badges stay visible as separate sources instead of being collapsed into a vague score.
 - **Filters real search pages**: Google Scholar, Semantic Scholar and IEEE Xplore get a side panel for badge combinations.
 - **Sorts Scholar results by citations**: reorder the current Google Scholar page from high to low or low to high citation count, then restore the original order when needed.
