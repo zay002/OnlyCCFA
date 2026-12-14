@@ -81,7 +81,7 @@ assert.equal(
 );
 for (const [names, expected] of [
   ["Alice Chen, Bob Li, …", "first"],
-  ["A Chen, Bob Li", "possible"],
+  ["A Chen, Bob Li", "first"],
   ["Bob Li, Alice Chen", "other"],
   ["Bob Li, Alice C…", "unknown"],
   ["Bob Li, …", "unknown"],
@@ -96,14 +96,14 @@ for (const [names, expected] of [
 }
 
 for (const [profile, names, expected] of [
-  ["Ashish Vaswani", "A Vaswani, N Shazeer, N Parmar, ...", "possible"],
+  ["Ashish Vaswani", "A Vaswani, N Shazeer, N Parmar, ...", "first"],
   ["Ashish Vaswani", "P Shaw, J Uszkoreit, A Vaswani", "unknown"],
-  ["Daniel S. Weld", "DS Weld, Bob Li", "possible"],
-  ["Daniel S. Weld", "D Weld, Bob Li", "possible"],
+  ["Daniel S. Weld", "DS Weld, Bob Li", "first"],
+  ["Daniel S. Weld", "D Weld, Bob Li", "first"],
   ["Daniel S. Weld", "D J Weld, Bob Li", "unknown"],
-  ["José García", "J Garcia, Bob Li", "possible"],
-  ["Kaiming He 何恺明", "K He, X Zhang", "possible"],
-  ["何恺明（Kaiming He）", "He K, X Zhang", "possible"],
+  ["José García", "J Garcia, Bob Li", "first"],
+  ["Kaiming He 何恺明", "K He, X Zhang", "first"],
+  ["何恺明（Kaiming He）", "He K, X Zhang", "first"],
   ["何恺明（Kaiming He）", "何恺明, X Zhang", "first"],
   ["Alice Chen", "Bob Chen, Pat Ng", "unknown"],
   ["Alice Chen", "A Chen, Alice Chen", "other"],
@@ -131,7 +131,7 @@ const third = scholarPaper(
   "Low-resource retrieval and HumanEval+",
   "Rob Park, Alice Chen",
 );
-const possible = scholarPaper("A study on glue", "A Chen, Ki Xu");
+const abbreviated = scholarPaper("A study on glue", "A Chen, Ki Xu");
 const fourth = scholarPaper("Urban motion on KITTI", "Alice Chen, Sara Ng");
 const panel = new AuthorProfilePanel(scholarOwner, false, () => {});
 panel.panel = {};
@@ -148,11 +148,11 @@ function show(entries, ranked = entries) {
     .map(({ entry }) => entry);
 }
 
-const entries = [first, second, third, possible, fourth];
+const entries = [first, second, third, abbreviated, fourth];
 assert.deepEqual(show(entries), entries);
 assert.equal(first.badge.textContent, "MMLU-Pro");
 assert.equal(third.badge.textContent, "HumanEval+");
-assert.equal(possible.badge, undefined);
+assert.equal(abbreviated.badge, undefined);
 assert.ok(
   panel.last.groups.some(
     ({ key, type, papers }) =>
@@ -167,18 +167,16 @@ assert.ok(
 );
 
 panel.role = "first";
-assert.deepEqual(show(entries), [first, second, possible, fourth]);
-assert.equal(possible.byline.textContent, "profilePossible");
+assert.deepEqual(show(entries), [first, second, abbreviated, fourth]);
+assert.equal(abbreviated.byline, undefined);
 assert.deepEqual(show(entries, [second, third]), [second]);
 assert.deepEqual(show(entries, [third]), []);
-panel.role = "possible";
-assert.deepEqual(show(entries), [possible]);
 
 panel.role = "all";
 panel.selectedGroup = { key: "mmlu-pro", type: "benchmark" };
 assert.deepEqual(show(entries), [first, second]);
 panel.excluded = "bob li";
-assert.deepEqual(show(entries), [third, possible, fourth]);
+assert.deepEqual(show(entries), [third, abbreviated, fourth]);
 assert.equal(panel.selectedGroup, null);
 panel.excluded = "";
 assert.deepEqual(
@@ -186,3 +184,68 @@ assert.deepEqual(
   6,
 );
 console.log("Author profile tests passed.");
+
+function preprintRecord(venue, corr = false) {
+  return {
+    querySelector: () => (corr ? {} : null),
+    querySelectorAll: () => [{ textContent: "A Chen" }, { textContent: venue }],
+  };
+}
+const preprints = [
+  preprintRecord("arXiv preprint arXiv:2401.12345"),
+  preprintRecord("bioRxiv"),
+  preprintRecord("CoRR abs/2402.12345"),
+];
+assert.equal(authorProfile.allPreprints([], false), false);
+assert.equal(authorProfile.allPreprints(preprints.slice(0, 2), false), false);
+assert.equal(authorProfile.allPreprints(preprints, false), true);
+assert.equal(
+  authorProfile.allPreprints(
+    [...preprints, preprintRecord("ICML 2026")],
+    false,
+  ),
+  false,
+);
+assert.equal(
+  authorProfile.allPreprints([...preprints, preprintRecord("")], false),
+  false,
+);
+assert.equal(
+  authorProfile.isPreprint(
+    preprintRecord("A journal article with arXiv PDF"),
+    false,
+  ),
+  false,
+);
+assert.equal(
+  authorProfile.allPreprints(
+    Array.from({ length: 3 }, () => preprintRecord("", true)),
+    true,
+  ),
+  true,
+);
+assert.equal(
+  authorProfile.allPreprints(
+    [
+      preprintRecord("", true),
+      preprintRecord("", true),
+      preprintRecord("ICML"),
+    ],
+    true,
+  ),
+  false,
+);
+
+const allPreprintEntries = entries.slice(0, 3).map((entry) => ({
+  ...entry,
+  querySelectorAll: () => [
+    { textContent: "A Chen" },
+    { textContent: "arXiv preprint" },
+  ],
+}));
+panel.role = "first";
+show(allPreprintEntries);
+assert.equal(panel.last.allPreprints, true);
+show([...allPreprintEntries, fourth], allPreprintEntries);
+assert.equal(panel.last.allPreprints, false);
+console.log("Preprint badge threshold and unfiltered coverage tests passed.");

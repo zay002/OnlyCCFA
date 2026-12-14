@@ -123,7 +123,7 @@ const authorProfile = {
       if (matches.length === 1) {
         position = first === matches[0] ? "first" : "other";
       } else if (!isDblp && matches.length === 0 && resemblesOwner(first)) {
-        position = "possible";
+        position = "first";
       }
     }
     const collaborators = slots.filter(
@@ -185,18 +185,30 @@ const authorProfile = {
       titleNode.after(badge);
     }
     const authors = this.readAuthors(entry, owner, isDblp);
-    let possibleLabel;
-    if (titleNode && authors.position === "possible") {
-      possibleLabel = document.createElement("span");
-      possibleLabel.className = "onlyccfa-profile-byline";
-      titleNode.after(possibleLabel);
-    }
     return {
       benchmarks,
       phrases: this.titlePhrases(title),
-      possibleLabel,
       ...authors,
     };
+  },
+
+  isPreprint(entry, isDblp) {
+    if (isDblp) {
+      return Boolean(entry.querySelector('cite a[href*="/db/journals/corr/"]'));
+    }
+    const venue =
+      entry.querySelectorAll?.(".gsc_a_t .gs_gray")?.[1]?.textContent.trim() ||
+      "";
+    return /^(?:(?:arxiv|biorxiv|medrxiv|chemrxiv)(?:\b|:)|CoRR\b|(?:SSRN\s+)?preprint\b|预印本)/i.test(
+      venue,
+    );
+  },
+
+  allPreprints(entries, isDblp) {
+    return (
+      entries.length >= 3 &&
+      entries.every((entry) => this.isPreprint(entry, isDblp))
+    );
   },
 
   summarize(papers, getGroups) {
@@ -256,13 +268,7 @@ class AuthorProfilePanel {
           authorProfile.readPaper(entry, this.owner, this.isDblp),
         );
       }
-      const paper = this.cache.get(entry);
-      if (paper.possibleLabel) {
-        const label = onlyccfaI18n.t(language, "profilePossible");
-        if (paper.possibleLabel.textContent !== label)
-          paper.possibleLabel.textContent = label;
-      }
-      return paper;
+      return this.cache.get(entry);
     });
     if (!this.panel) {
       const first = visibility[0].entry;
@@ -315,6 +321,10 @@ class AuthorProfilePanel {
       item.shouldShow = visible.has(papers[index]);
     });
     this.render({
+      allPreprints: authorProfile.allPreprints(
+        visibility.map(({ entry }) => entry),
+        this.isDblp,
+      ),
       papers,
       cohort,
       collaboration,
@@ -326,11 +336,7 @@ class AuthorProfilePanel {
   }
 
   matchesRole(paper) {
-    return (
-      this.role === "all" ||
-      paper.position === this.role ||
-      (this.role === "first" && paper.position === "possible")
-    );
+    return this.role === "all" || paper.position === this.role;
   }
 
   handleClick(event) {
@@ -353,6 +359,7 @@ class AuthorProfilePanel {
   }
 
   render({
+    allPreprints,
     papers,
     cohort,
     collaboration,
@@ -365,14 +372,12 @@ class AuthorProfilePanel {
     const roles = {
       all: cohort.length,
       first: 0,
-      possible: 0,
       other: 0,
       unknown: 0,
     };
     cohort.forEach((paper) => {
       roles[paper.position] += 1;
     });
-    roles.first += roles.possible;
     const firstFilteredOut =
       this.role === "first" && !roles.first
         ? papers.filter((paper) => this.matchesRole(paper)).length
@@ -381,6 +386,7 @@ class AuthorProfilePanel {
     if (excludedGroup && !collaborators.includes(excludedGroup))
       collaborators.push(excludedGroup);
     const signature = JSON.stringify([
+      allPreprints,
       language,
       papers.length,
       visible.size,
@@ -444,17 +450,21 @@ class AuthorProfilePanel {
     const roleKeys = {
       all: "profileAll",
       first: "profileFirst",
-      possible: "profilePossible",
       other: "profileOther",
       unknown: "profileUnknown",
     };
     for (const [key, count] of Object.entries(roles)) {
-      if (key === "possible" && !count && this.role !== key) continue;
       roleButtons.append(
         button("role", key, `${t(roleKeys[key])} ${count}`, this.role === key),
       );
     }
     this.panel.replaceChildren(heading, status, roleButtons);
+    if (allPreprints) {
+      const badge = create("span", t("profilePreprintStar"));
+      badge.className = "onlyccfa-profile-preprint-star";
+      badge.title = t("profilePreprintStarNote", { count: papers.length });
+      heading.append(" ", badge);
+    }
     if (firstFilteredOut) {
       this.panel.append(
         create(

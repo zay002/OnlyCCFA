@@ -47,7 +47,8 @@ const onlyccfaI18n = {
       profileCoverage: "显示 {visible} / 已加载 {loaded} 条",
       profileAll: "全部",
       profileFirst: "只看一作",
-      profilePossible: "疑似一作",
+      profilePreprintStar: "预印本大神",
+      profilePreprintStarNote: "已加载的 {count} 篇论文全部为预印本。",
       profileOther: "其他署名",
       profileUnknown: "待核对",
       profileExcludeTop: "排除高频合作者 · {name}",
@@ -61,7 +62,7 @@ const onlyccfaI18n = {
       profileBenchmarksNote:
         "根据标题中的评测或数据集名称匹配。点开论文核对具体用途和评测设置。",
       profileRoleNote:
-        "一作按首位署名筛选，包含标明「疑似一作」的姓名变体。共一与通讯以原文为准。",
+        "一作按首位署名筛选，支持姓名缩写。共一与通讯以原文为准。",
       profileFirstFilteredOut:
         "已加载的论文中有 {count} 条匹配一作，当前其他筛选条件将它们隐藏了。",
     },
@@ -112,7 +113,8 @@ const onlyccfaI18n = {
       profileCoverage: "{visible} shown / {loaded} loaded",
       profileAll: "All",
       profileFirst: "First author only",
-      profilePossible: "Possible first author",
+      profilePreprintStar: "Preprint superstar",
+      profilePreprintStarNote: "All {count} loaded papers are preprints.",
       profileOther: "Other author positions",
       profileUnknown: "Unverified",
       profileExcludeTop: "Exclude frequent coauthor · {name}",
@@ -127,7 +129,7 @@ const onlyccfaI18n = {
       profileBenchmarksNote:
         "Matches use benchmark or dataset names in titles. Open the paper to check how it was used and how it was evaluated.",
       profileRoleNote:
-        "First author uses the first listing and includes name variants marked “Possible first author.” See the paper for joint first and corresponding authorship.",
+        "First author uses the first listing and supports abbreviated names. See the paper for joint first and corresponding authorship.",
       profileFirstFilteredOut:
         "The loaded list contains {count} first-author matches. Your other filters hide them.",
     },

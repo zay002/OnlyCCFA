@@ -366,8 +366,7 @@
   font-weight: 600;
 }
 
-.onlyccfa-profile-benchmark,
-.onlyccfa-profile-byline {
+.onlyccfa-profile-benchmark {
   display: inline-block;
   margin-inline: 4px;
   padding-inline: 5px;
@@ -379,7 +378,14 @@
     sans-serif;
 }
 
-.onlyccfa-profile-byline {
-  color: #344b62;
-  background: #e9f0f7;
+.onlyccfa-profile-preprint-star {
+  display: inline-block;
+  color: #694914;
+  background: #fff2d9;
+  border: 1px solid #e4c58b;
+  border-radius: 12px;
+  padding: 2px 8px;
+  font:
+    600 12px/1.5 system-ui,
+    sans-serif;
 }

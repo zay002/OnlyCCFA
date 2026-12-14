@@ -24,7 +24,7 @@ OnlyCCFA 是一个科研检索浏览器扩展。它把 CCF、CORE/ICORE、JCR、
 
 ## 你会得到什么
 
-- **学术主页透视**：在 Google Scholar 和 DBLP 作者主页只看一作、组合 CCF 筛选、排除高频合作者，或按重复出现的主题短语与 Benchmark 名称筛论文。统计基于已加载条目，「只看一作」包含已标明「疑似一作」的 Scholar 姓名变体。
+- **学术主页透视**：在 Google Scholar 和 DBLP 作者主页只看一作、组合 CCF 筛选、排除高频合作者，或按重复出现的主题短语与 Benchmark 名称筛论文。统计基于已加载条目，一作筛选支持姓名缩写；已加载至少 3 篇论文且全部为预印本时显示「预印本大神」标签。
 - **一眼看清 venue 信号**：CCF A/B/C、CORE A\*/A、JCR Q1/Q2、中科院 1区/2区/TOP、SCI/EI、TH-CPL、中文核心、SWJTU 目录和多个方向 TOP 标签并列展示，不合成含糊总分。
 - **直接筛选当前检索结果**：Google Scholar、Semantic Scholar 和 IEEE Xplore 支持侧边筛选面板，可按标签组合过滤。
 - **按引用数重排 Scholar 页面**：在 Google Scholar 当前页按引用数从高到低或从低到高排序，也可以一键恢复默认顺序。
