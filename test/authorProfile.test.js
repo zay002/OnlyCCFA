@@ -175,10 +175,12 @@ assert.deepEqual(show(entries, [third]), []);
 panel.role = "all";
 panel.selectedGroup = { key: "mmlu-pro", type: "benchmark" };
 assert.deepEqual(show(entries), [first, second]);
-panel.excluded = "bob li";
-assert.deepEqual(show(entries), [third, abbreviated, fourth]);
+assert.deepEqual(show(entries, [third, abbreviated, fourth]), [
+  third,
+  abbreviated,
+  fourth,
+]);
 assert.equal(panel.selectedGroup, null);
-panel.excluded = "";
 assert.deepEqual(
   show([...entries, scholarPaper("New paper", "Alice Chen")]).length,
   6,

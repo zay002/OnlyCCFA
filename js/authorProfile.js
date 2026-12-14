@@ -126,14 +126,7 @@ const authorProfile = {
         position = "first";
       }
     }
-    const collaborators = slots.filter(
-      (author) =>
-        author.key &&
-        !isOwner(author) &&
-        !/…|\.{2,}/.test(author.name) &&
-        !resemblesOwner(author),
-    );
-    return { position, collaborators };
+    return { position };
   },
 
   titlePhrases(title) {
@@ -255,7 +248,6 @@ class AuthorProfilePanel {
     this.cache = new WeakMap();
     this.openSections = new Map();
     this.role = "all";
-    this.excluded = "";
     this.selectedGroup = null;
   }
 
@@ -282,20 +274,7 @@ class AuthorProfilePanel {
       anchor.before(this.panel);
     }
 
-    const rankMatches = papers.filter(
-      (_, index) => visibility[index].shouldShow,
-    );
-    const collaboratorKeys = (paper) =>
-      paper.collaborators.map((author) => [
-        author.id || author.key,
-        author.name,
-      ]);
-    const collaboration = authorProfile.summarize(papers, collaboratorKeys);
-    const excludedGroup = collaboration.find(
-      ({ key }) => key === this.excluded,
-    );
-    const excludedPapers = new Set(excludedGroup?.papers);
-    const cohort = rankMatches.filter((paper) => !excludedPapers.has(paper));
+    const cohort = papers.filter((_, index) => visibility[index].shouldShow);
     const roleMatches = cohort.filter((paper) => this.matchesRole(paper));
     const groups = [
       ...authorProfile
@@ -327,8 +306,6 @@ class AuthorProfilePanel {
       ),
       papers,
       cohort,
-      collaboration,
-      excludedGroup,
       groups,
       visible,
       language,
@@ -346,9 +323,6 @@ class AuthorProfilePanel {
     if (action === "role") {
       this.role = value;
       this.selectedGroup = null;
-    } else if (action === "collaborator") {
-      this.excluded = this.excluded === value ? "" : value;
-      this.selectedGroup = null;
     } else {
       this.selectedGroup =
         this.selectedGroup?.type === action && this.selectedGroup.key === value
@@ -358,16 +332,7 @@ class AuthorProfilePanel {
     this.onChange();
   }
 
-  render({
-    allPreprints,
-    papers,
-    cohort,
-    collaboration,
-    excludedGroup,
-    groups,
-    visible,
-    language,
-  }) {
+  render({ allPreprints, papers, cohort, groups, visible, language }) {
     const t = (key, params) => onlyccfaI18n.t(language, key, params);
     const roles = {
       all: cohort.length,
@@ -382,9 +347,6 @@ class AuthorProfilePanel {
       this.role === "first" && !roles.first
         ? papers.filter((paper) => this.matchesRole(paper)).length
         : 0;
-    const collaborators = collaboration.slice(0, 5);
-    if (excludedGroup && !collaborators.includes(excludedGroup))
-      collaborators.push(excludedGroup);
     const signature = JSON.stringify([
       allPreprints,
       language,
@@ -393,8 +355,6 @@ class AuthorProfilePanel {
       firstFilteredOut,
       roles,
       this.role,
-      this.excluded,
-      collaborators.map(({ key, name, papers }) => [key, name, papers.length]),
       groups.map(({ key, name, papers, type }) => [
         key,
         name,
@@ -429,7 +389,7 @@ class AuthorProfilePanel {
     const section = (key, label, content, description) => {
       const details = create("details");
       details.dataset.section = key;
-      details.open = this.openSections.get(key) ?? key !== "collaborators";
+      details.open = this.openSections.get(key) ?? true;
       details.append(create("summary", label));
       if (description) details.append(create("small", description));
       const actions = create("div");
@@ -470,33 +430,6 @@ class AuthorProfilePanel {
         create(
           "small",
           t("profileFirstFilteredOut", { count: firstFilteredOut }),
-        ),
-      );
-    }
-    const mostFrequent = collaboration[0];
-    if (mostFrequent) {
-      const current = excludedGroup || mostFrequent;
-      roleButtons.append(
-        button(
-          "collaborator",
-          current.key,
-          `${t(excludedGroup ? "profileRestore" : "profileExcludeTop", { name: current.name })} · ${current.papers.length}`,
-          Boolean(excludedGroup),
-        ),
-      );
-      this.panel.append(
-        section(
-          "collaborators",
-          t("profileCollaborators"),
-          collaborators.map(({ key, name, papers }) =>
-            button(
-              "collaborator",
-              key,
-              `${name} · ${papers.length}`,
-              key === this.excluded,
-            ),
-          ),
-          t("profileCollaboratorsNote"),
         ),
       );
     }

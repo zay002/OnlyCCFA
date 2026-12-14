@@ -7,7 +7,7 @@
     <text x="1052" y="35" text-anchor="end" font-size="12" fill="#61738b">OnlyCCFA · Sample data</text>
     <rect x="24" y="58" width="650" height="378" rx="8" fill="#fff" stroke="#d8e2ef"/>
     <text x="44" y="89" font-size="18" font-weight="700">Alex Chen</text>
-    <rect x="44" y="104" width="610" height="140" rx="6" fill="#f1f6fc" stroke="#cddaea"/>
+    <rect x="44" y="104" width="610" height="102" rx="6" fill="#f1f6fc" stroke="#cddaea"/>
     <text x="58" y="130" font-size="16" font-weight="700">Author profile insights</text>
     <text x="58" y="152" font-size="12" fill="#42566f">3 shown / 6 loaded</text>
     <rect x="58" y="164" width="54" height="30" rx="5" fill="#fff" stroke="#a9bed6"/>
@@ -16,8 +16,6 @@
     <text x="186" y="184" text-anchor="middle" font-size="12" fill="#fff">First author only 3</text>
     <rect x="261" y="164" width="159" height="30" rx="5" fill="#fff" stroke="#a9bed6"/>
     <text x="340" y="184" text-anchor="middle" font-size="12" fill="#254c77">Other author positions 3</text>
-    <rect x="58" y="203" width="302" height="28" rx="5" fill="#fff" stroke="#a9bed6"/>
-    <text x="70" y="222" font-size="12" fill="#254c77">Exclude frequent coauthor · Morgan Lee · 4</text>
     <g font-size="14" fill="#254c77">
       <text x="44" y="274">Efficient retrieval for scientific documents</text>
       <text x="44" y="329">Learning to rank with limited supervision</text>

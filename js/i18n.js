@@ -51,11 +51,7 @@ const onlyccfaI18n = {
       profilePreprintStarNote: "已加载的 {count} 篇论文全部为预印本。",
       profileOther: "其他署名",
       profileUnknown: "待核对",
-      profileExcludeTop: "排除高频合作者 · {name}",
-      profileRestore: "恢复显示 · {name}",
-      profileCollaborators: "合作者",
-      profileCollaboratorsNote:
-        "按已加载条目的署名统计。点击姓名排除对应条目，再点击恢复。",
+
       profileTopics: "研究线索",
       profileTopicsNote: "按反复出现在标题中的短语聚合。点击查看对应论文。",
       profileBenchmarks: "重复出现的 Benchmark",
@@ -117,11 +113,7 @@ const onlyccfaI18n = {
       profilePreprintStarNote: "All {count} loaded papers are preprints.",
       profileOther: "Other author positions",
       profileUnknown: "Unverified",
-      profileExcludeTop: "Exclude frequent coauthor · {name}",
-      profileRestore: "Show papers with · {name}",
-      profileCollaborators: "Coauthors",
-      profileCollaboratorsNote:
-        "Counts use loaded records. Select a name to exclude those records and select it again to restore them.",
+
       profileTopics: "Research topics",
       profileTopicsNote:
         "Groups use recurring phrases in titles. Select a phrase to see the matching papers.",

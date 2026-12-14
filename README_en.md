@@ -5,7 +5,7 @@
 
 <p align="center">
   <a href="https://github.com/zay002/OnlyCCFA">
-    <img alt="OnlyCCFA version" src="https://img.shields.io/badge/OnlyCCFA-v0.8.5.2-EA4AAA?logo=github&logoColor=%23EA4AAA">
+    <img alt="OnlyCCFA version" src="https://img.shields.io/badge/OnlyCCFA-v0.8.5.3-EA4AAA?logo=github&logoColor=%23EA4AAA">
   </a>
   <a href="https://chromewebstore.google.com/detail/onlyccfa/cgbjdimlhdcjinagiacapnkmhpjkeabh">
     <img alt="Chrome Web Store" src="https://img.shields.io/badge/Chrome%20Web%20Store-OnlyCCFA-4285F4?logo=googlechrome&logoColor=white">
@@ -20,12 +20,11 @@
   <a href="./README.md">中文</a> | English
 </p>
 
-OnlyCCFA brings venue badges, author profile insights and bibliography tools into academic websites. Filter papers by CCF and other sources, inspect first-author papers and coauthor relationships, then export your selection as BibTeX.
+OnlyCCFA brings venue badges, author profile insights and bibliography tools into academic websites. Filter papers by CCF and other sources, inspect first-author papers and research topics, then export your selection as BibTeX.
 
 ## Features
 
 - **First-author filtering**. On Google Scholar and DBLP author profiles, keep papers where the profile owner is listed first. Matching supports abbreviated names and works with CCF filters.
-- **Coauthor exclusion**. Select a coauthor to hide jointly authored papers, then select the name again to restore them. Explore the remaining papers and research topics.
 - **Research topics and benchmarks**. Explore recurring phrases in paper titles and filter by recognized benchmark or dataset names.
 - **Preprint superstar**. A profile receives this badge when it has at least **3 loaded papers** and all are identified as preprints. The rule uses every loaded record before filtering. Loading a formally published paper removes the badge.
 - **Multiple badge sources and filters**. View CCF A/B/C, CORE/ICORE, JCR, CAS, SCI, EI, TH-CPL, Chinese core journals, SWJTU lists, field TOP and public research-identity badges. Google Scholar, Semantic Scholar and IEEE Xplore include a side panel for combined filters.
@@ -41,7 +40,7 @@ Profile insights cover currently loaded records. Loading more papers updates the
 
 _Feature illustration using sample authors and papers._
 
-Open a Google Scholar or DBLP author profile and select “First author only.” Combine it with CCF filters or exclude a coauthor. The panel shows both the visible count and the total loaded count.
+Open a Google Scholar or DBLP author profile and select “First author only.” Combine it with CCF filters. The panel shows both the visible count and the total loaded count.
 
 ### Search and bibliography tools
 
@@ -57,7 +56,7 @@ Open a Google Scholar or DBLP author profile and select “First author only.”
 
 Install the store version for automatic browser updates. [Chrome Web Store](https://chromewebstore.google.com/detail/onlyccfa/cgbjdimlhdcjinagiacapnkmhpjkeabh)
 
-The current GitHub version is **0.8.5.2** and includes the author profile features above. Download and extract the ZIP, enable Developer mode at `chrome://extensions`, choose “Load unpacked,” and select the folder containing `manifest.json`. [Download 0.8.5.2](https://github.com/zay002/OnlyCCFA/releases/download/v0.8.5.2/OnlyCCFA-0.8.5.2.zip)
+The current GitHub version is **0.8.5.3** and includes the author profile features above. Download and extract the ZIP, enable Developer mode at `chrome://extensions`, choose “Load unpacked,” and select the folder containing `manifest.json`. [Download 0.8.5.3](https://github.com/zay002/OnlyCCFA/releases/download/v0.8.5.3/OnlyCCFA-0.8.5.3.zip)
 
 ## Data
 
