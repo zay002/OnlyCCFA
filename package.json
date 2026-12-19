@@ -29,6 +29,8 @@
     "check:release": "node scripts/check-release-health.js",
     "test": "node test/filter.test.js && node test/filterSignals.test.js && node test/scholar.test.js && node test/semanticscholar.test.js && node test/ieeexplore.test.js && node test/bibtex.test.js && node test/ccf.test.js && node test/rankSources.test.js && node test/venueRegression.test.js && node test/authorProfile.test.js && node test/authorSources.test.js && node test/fetchRank.test.js && node test/releaseHealth.test.js",
     "dev": "extension dev",
+    "dev:firefox": "extension dev --browser=firefox",
+    "dev:edge": "extension dev --browser=edge",
     "build": "extension build --browser=chrome --zip",
     "build:firefox": "extension build --browser=firefox --zip",
     "build:edge": "extension build --browser=edge --zip"
