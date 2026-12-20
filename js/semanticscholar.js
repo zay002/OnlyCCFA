@@ -75,7 +75,12 @@ semanticscholar.run = function () {
       }
     }, 100);
     const observer = new MutationObserver(rerank);
-    observer.observe(document.body, { childList: true, subtree: true });
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    });
+    return;
   }
 
   setInterval(function () {

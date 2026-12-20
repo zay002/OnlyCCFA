@@ -251,3 +251,39 @@ assert.equal(panel.last.allPreprints, true);
 show([...allPreprintEntries, fourth], allPreprintEntries);
 assert.equal(panel.last.allPreprints, false);
 console.log("Preprint badge threshold and unfiltered coverage tests passed.");
+
+panel.role = "all";
+show(entries);
+const collaboration = panel.last.groups.find((g) => g.type === "coauthor");
+assert.equal(collaboration.name, "Bob Li");
+assert.equal(collaboration.papers.length, 2);
+panel.selectedGroup = collaboration;
+assert.deepEqual(show(entries), [first, second]);
+assert.equal(
+  authorProfile.readYear(
+    { querySelector: () => ({ textContent: "2023" }) },
+    false,
+  ),
+  "2023",
+);
+assert.equal(
+  authorProfile.readYear(
+    { querySelector: () => ({ getAttribute: () => "2022-05-01" }) },
+    true,
+  ),
+  "2022",
+);
+assert.deepEqual(
+  {
+    ...authorProfile.profileStats(
+      [
+        { position: "first", rank: "A", year: "2022" },
+        { position: "other", rank: "A", year: "2021" },
+        { position: "first", rank: "B", year: "2025" },
+        { position: "unknown", rank: "", year: "" },
+      ],
+      2026,
+    ),
+  },
+  { A: 2, B: 1, C: 0, firstA: 1, recentA: 1 },
+);

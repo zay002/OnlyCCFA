@@ -30,7 +30,13 @@ OnlyCCFA 不收集、出售、出租或上传个人数据到 OnlyCCFA 自有服�
 
 OnlyCCFA does not collect, sell, rent or upload personal data to any OnlyCCFA-owned server.
 
-When local page text is not enough to identify a paper source, OnlyCCFA may request the dblp search API with paper title and author keywords to find the publication venue. These requests are used only for CCF rank lookup.
+When local page text is not enough to identify a paper source, OnlyCCFA may request the dblp search API with paper title and author keywords to find the publication venue. Clicking Find publication on a Google Scholar preprint also sends its title and first-author surname to dblp to identify a possible published version. Year and coauthor groups are computed locally.
+
+打开 Google 学术公开作者主页时，插件自动分批加载后续论文，优先使用原生按钮，缺少按钮时请求同一作者的后续页面。可随时在作者面板暂停。
+
+On public Google Scholar author profiles, OnlyCCFA automatically loads more records in batches using the site’s control or, when absent, subsequent pages for the same profile. You can pause in the profile panel.
+
+在 Google 学术预印本旁点击“查正式版”时，插件会将论文标题和首位作者姓氏发送至 dblp 查询正式发表候选记录。年份和合作者分组在本地计算。
 
 如果 Google 学术无法提供 BibTeX，且用户主动点击 BibTeX 导出，OnlyCCFA 可能会把 DOI 或论文标题发送到 `api.crossref.org`，或把 arXiv ID 发送到 `export.arxiv.org`，仅用于获取公开 BibTeX 引用数据。
 

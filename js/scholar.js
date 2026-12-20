@@ -69,6 +69,7 @@ scholar.run = function () {
   } else if (url == "/citations") {
     scholar.appendRanks(scholar.getCitationEntries());
     scholar.observeCitations();
+    scholar.startProfileExpansion();
   }
 };
 
@@ -287,6 +288,18 @@ scholar.getCitationCount = function (entry) {
   return match ? Number(match[1].replace(/,/g, "")) || 0 : 0;
 };
 
+scholar.annualCitations = function (
+  entry,
+  currentYear = new Date().getFullYear(),
+) {
+  const year = Number(
+    scholar.extractYear(entry.querySelector(".gs_a")?.textContent),
+  );
+  return year && year <= currentYear
+    ? scholar.getCitationCount(entry) / (currentYear - year + 1)
+    : -1;
+};
+
 scholar.sortCurrentPageByCitations = function (direction = "desc") {
   const container = document.querySelector("#gs_res_ccl_mid");
   if (!container) {
@@ -302,6 +315,10 @@ scholar.sortCurrentPageByCitations = function (direction = "desc") {
     scholar.defaultResultOrder = { key: queryKey, entries: entries.slice() };
   }
 
+  const known = new Set(scholar.defaultResultOrder.entries);
+  scholar.defaultResultOrder.entries.push(
+    ...entries.filter((entry) => !known.has(entry)),
+  );
   if (direction === "default") {
     scholar.applyResultOrder(
       container,
@@ -317,7 +334,10 @@ scholar.sortCurrentPageByCitations = function (direction = "desc") {
     .map((entry, index) => ({
       entry,
       index,
-      citations: scholar.getCitationCount(entry),
+      citations:
+        direction === "annual"
+          ? scholar.annualCitations(entry)
+          : scholar.getCitationCount(entry),
     }))
     .sort(
       (left, right) =>
@@ -559,21 +579,68 @@ scholar.buildCrossrefBibtexUrl = function (doi) {
 };
 
 scholar.getArxivPreprintBadge = function (entry, venue, url, metadata = "") {
-  const arxivUrl =
-    /^https?:\/\/(?:[a-z0-9-]+\.)?arxiv\.org\/(?:abs|pdf|html)\//i;
-  if (
-    entry.querySelector?.(".ccf-rank.ccf-p") ||
-    (!/^arxiv(?:\s+(?:preprint|e-?prints?)\b|\s*:|\s*$)/i.test(venue) &&
-      !/ - arxiv\.org\s*$/i.test(metadata) &&
-      !arxivUrl.test(url) &&
-      !Array.from(entry.querySelectorAll?.('a[href*="arxiv.org/"]') || []).some(
-        (link) => arxivUrl.test(link.href),
-      ))
-  ) {
-    return null;
-  }
-
+  if (entry.querySelector?.(".ccf-rank.ccf-p")) return null;
+  // A sidebar PDF can point to arXiv even for a published paper.
+  const explicit = /^(?:arxiv\b|corr\b)/i.test(venue?.trim());
+  const primary =
+    /^https?:\/\/(?:[a-z0-9-]+\.)?arxiv\.org\/(?:abs|pdf|html)\//i.test(url) ||
+    / - arxiv\.org\s*$/i.test(metadata);
+  if (!explicit && (venue?.trim() || !primary)) return null;
   return ccf.getRankSpan("/journals/corr/corr", "url");
+};
+
+scholar.addPublicationLookup = function (entry) {
+  const host = entry.querySelector(".onlyccfa-result-actions");
+  if (!host || host.querySelector(".onlyccfa-publication")) return;
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "onlyccfa-publication";
+  button.textContent = scholar.t("findPublication");
+  host.append(button);
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    button.textContent = scholar.t("checkingPublication");
+    try {
+      const { title, authors, year } = scholar.getResultData(entry);
+      const surname = authors[0]?.split(/\s+/).at(-1);
+      let info = null;
+      if (surname && title !== "Untitled") {
+        const json = await scholar.fetchText(dblpSearchUrl(title, surname));
+        info = selectDblpPublication(
+          JSON.parse(json).result?.hits,
+          title,
+          surname,
+          year,
+          true,
+        );
+      }
+      if (!info) {
+        button.textContent = scholar.t("noPublication");
+        return;
+      }
+      const link = document.createElement("a");
+      link.className = button.className;
+      link.href = info.url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent =
+        scholar.t("publishedAt") +
+        " " +
+        (info.venue || "DBLP") +
+        " " +
+        info.year +
+        " ↗";
+      // A possible publication must not change the original record's filters.
+      const venue = info.venue && ccf.resolveVenueText?.(String(info.venue));
+      const rank = venue && ccf.getRankInfo(venue.refine, venue.type).ranks[0];
+      if (["A", "B", "C"].includes(rank)) link.textContent += " · CCF " + rank;
+      button.replaceWith(link);
+    } catch {
+      button.textContent = scholar.t("retryPublication");
+    } finally {
+      button.disabled = false;
+    }
+  });
 };
 
 scholar.buildArxivApiUrl = function (arxivId) {
@@ -1324,12 +1391,35 @@ scholar.getReliableBibtexForEntry = async function (entry, options = {}) {
   }
 };
 
+// Keep the URL key for the BibTeX cache. Only deep search folds mirrors.
+scholar.deepKeys = function (entry) {
+  const key = scholar.getResultKey(entry);
+  if (!key) return [];
+  const keys = [key];
+  const title = entry
+    .querySelector("h3 a")
+    ?.textContent?.normalize("NFKC")
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/\.$/, "");
+  const metadata = entry.querySelector(".gs_a")?.textContent;
+  const author = scholar.extractAuthors(metadata)[0]?.toLowerCase();
+  if (title?.length >= 20 && author && !/…|\.{3}/.test(author))
+    keys.push("paper:" + JSON.stringify([title, author]));
+  const arxiv = scholar.extractArxivIdFromText(key);
+  const doi = scholar.extractDoiFromText(key.split(/[?#]/)[0]);
+  if (doi) keys.push("doi:" + doi.toLowerCase());
+  if (arxiv) keys.push("arxiv:" + arxiv.replace(/v\d+$/i, ""));
+  return keys;
+};
+
 scholar.getExistingResultKeys = function () {
-  return new Set(
-    scholar
-      .collectResultEntries(document)
-      .map((entry) => scholar.getResultKey(entry)),
-  );
+  const entries =
+    typeof filter !== "undefined" && filter.getFilterEntries
+      ? filter.getFilterEntries()
+      : scholar.collectResultEntries(document);
+  return new Set(entries.flatMap((entry) => scholar.deepKeys(entry)));
 };
 
 scholar.t = function (key, params) {
@@ -1459,12 +1549,12 @@ scholar.loadDeepResults = async function (targetCount) {
         }
 
         state.scanned += 1;
-        const key = scholar.getResultKey(entry);
-        if (!key || state.seen.has(key)) {
+        const keys = scholar.deepKeys(entry);
+        if (!keys.length || keys.some((key) => state.seen.has(key))) {
           continue;
         }
 
-        state.seen.add(key);
+        keys.forEach((key) => state.seen.add(key));
         container.appendChild(scholar.importDeepEntry(entry));
         state.appended += 1;
       }
@@ -1493,6 +1583,8 @@ scholar.loadDeepResults = async function (targetCount) {
     if (typeof filter !== "undefined") {
       filter.applyFilter();
     }
+    const sort = document.querySelector('[data-setting="citationSort"]')?.value;
+    if (sort && sort !== "default") scholar.sortCurrentPageByCitations(sort);
     scholar.setDeepSearchState(
       scholar.t("deepDone", {
         scanned: state.scanned - batchStartScanned,
@@ -1535,8 +1627,11 @@ scholar.extractCitationVenue = function (metadata) {
 };
 
 scholar.extractYear = function (metadata) {
-  const match = (metadata || "").match(/\b(19|20)\d{2}\b/);
-  return match ? match[0] : "";
+  // arXiv:2001.12345 is an identifier, not the publication year.
+  const years = (metadata || "")
+    .replace(/\b\d{4}\.\d{4,5}(?:v\d+)?\b/gi, "")
+    .match(/\b(?:19|20)\d{2}\b/g);
+  return years?.at(-1) || "";
 };
 
 scholar.getResultTags = function (entry) {
@@ -2185,6 +2280,7 @@ scholar.appendRank = function () {
 
     let node = $(this).find("h3 > a");
     if (node.length) {
+      if (this.querySelector?.(".onlyccfa-publication")) return;
       let title = node.text();
       let metadata = $(this).find("div.gs_a").text();
       let venue = scholar.extractVenue(metadata, node[0]?.href || "");
@@ -2196,6 +2292,9 @@ scholar.appendRank = function () {
       );
       if (preprintBadge) {
         scholar.appendRankBadge(node, preprintBadge, this);
+        scholar.addPublicationLookup(this);
+        $(this).addClass("ccf-ranked");
+        return;
       }
       $(this).addClass("ccf-ranked");
       if (
@@ -2205,16 +2304,13 @@ scholar.appendRank = function () {
       ) {
         return;
       }
-      if (hasExistingRankBadges) {
+      if (hasExistingRankBadges || this.dataset.onlyccfaLookupQueued) {
         return;
       }
-      let data = $(this)
-        .find("div.gs_a")
-        .text()
-        .replace(/[\,\-\…]/g, "")
-        .split(" ");
-      let author = data[1];
-      let year = data.slice(-3)[0];
+
+      const author = scholar.extractAuthors(metadata)[0]?.split(/\s+/).at(-1);
+      const year = scholar.extractYear(metadata);
+      this.dataset.onlyccfaLookupQueued = "true";
       const fetchFallbackRank = function () {
         fetchRank(node, title, author, year, scholar);
       };
@@ -2224,8 +2320,7 @@ scholar.appendRank = function () {
           this,
           {
             title,
-            year:
-              (metadata.match(/\b(19|20)\d{2}\b/g) || []).slice(-1)[0] || "",
+            year,
             venue,
             url: node[0]?.href || "",
           },
@@ -2271,6 +2366,167 @@ if (typeof document !== "undefined") {
       });
   });
 }
+
+// Prefer Scholar's own pagination. Only request the next public profile page
+// when the original list has no pagination control.
+scholar.profilePageUrl = function (offset) {
+  const url = new URL(window.location.href);
+  url.searchParams.set("cstart", String(offset));
+  url.searchParams.set("pagesize", "100");
+  url.hash = "";
+  return url;
+};
+
+scholar.profilePaperId = function (row) {
+  const href = row.querySelector("a.gsc_a_at")?.getAttribute("href");
+  return (
+    href &&
+    new URL(href, window.location.href).searchParams.get("citation_for_view")
+  );
+};
+
+scholar.fetchProfilePage = async function (rows, signal) {
+  const base =
+    Number(new URL(window.location.href).searchParams.get("cstart")) || 0;
+  const url = scholar.profilePageUrl(base + rows.length);
+  const response = await fetch(url, {
+    signal,
+    credentials: "same-origin",
+    redirect: "error",
+  });
+  if (!response.ok) throw new Error("Profile request failed");
+  const doc = new DOMParser().parseFromString(
+    await response.text(),
+    "text/html",
+  );
+  const incoming = scholar.getCitationEntries(doc);
+  const table = document.getElementById("gsc_a_b");
+  if (!incoming.length && !doc.getElementById("gsc_a_b"))
+    throw new Error("Missing Scholar results");
+  if (
+    !incoming.length ||
+    !table ||
+    signal.aborted ||
+    document.getElementById("gsc_bpf_more")
+  )
+    return false;
+  const seen = new Set(
+    scholar.getCitationEntries().map(scholar.profilePaperId),
+  );
+  const fragment = document.createDocumentFragment();
+  for (const row of incoming) {
+    const id = scholar.profilePaperId(row);
+    if (!id?.startsWith(url.searchParams.get("user") + ":") || seen.has(id))
+      continue;
+    seen.add(id);
+    // Only copy text, presentation classes and same-origin Scholar links.
+    const copy = document.createElement("tr");
+    copy.className = "gsc_a_tr";
+    for (const cell of row.querySelectorAll("td")) {
+      const td = document.createElement("td");
+      td.className = cell.className;
+      for (const child of cell.children) {
+        const item = document.createElement(
+          child.tagName === "A"
+            ? "a"
+            : child.tagName === "DIV"
+              ? "div"
+              : "span",
+        );
+        item.className = child.className;
+        item.textContent = child.textContent;
+        if (child.tagName === "A" && child.hasAttribute("href")) {
+          const link = new URL(child.getAttribute("href"), url);
+          if (
+            link.origin === url.origin &&
+            ["/citations", "/scholar"].includes(link.pathname)
+          )
+            item.href = link.href;
+        }
+        td.append(item);
+      }
+      copy.append(td);
+    }
+    fragment.append(copy);
+  }
+  if (!fragment.childElementCount) return false;
+  table.append(fragment);
+  const next = doc.getElementById("gsc_bpf_more");
+  return next ? !next.disabled : incoming.length === 100;
+};
+
+scholar.startProfileExpansion = function () {
+  const url = new URL(window.location.href);
+  if (
+    !url.searchParams.get("user") ||
+    !["", "list_works"].includes(url.searchParams.get("view_op") || "")
+  )
+    return;
+  const rows = scholar.getCitationEntries();
+  const native = document.getElementById("gsc_bpf_more");
+  if (!rows.length || native?.disabled || (!native && rows.length < 20)) return;
+  const state = { status: "running", timer: null, controller: null };
+  scholar.profileExpansion = state;
+  const change = (status) => {
+    clearTimeout(state.timer);
+    state.controller?.abort();
+    state.status = status;
+    if (typeof filter !== "undefined") filter.applyFilter();
+  };
+  const schedule = () => {
+    state.timer = setTimeout(step, 1800);
+  };
+  state.toggle = () => {
+    if (state.status === "running") change("paused");
+    else {
+      change("running");
+      schedule();
+    }
+  };
+  async function step() {
+    if (state.status !== "running") return;
+    if (document.hidden) {
+      schedule();
+      return;
+    }
+    const button = document.getElementById("gsc_bpf_more");
+    const current = scholar.getCitationEntries();
+    if (!current.length || button?.disabled || (native && !button))
+      return change("done");
+    if (document.querySelector("#gs_captcha_f, #captcha-form, .g-recaptcha"))
+      return change("stalled");
+    const controller = new AbortController();
+    state.controller = controller;
+    const timeout = setTimeout(() => {
+      if (!controller.signal.aborted) change("stalled");
+    }, 15000);
+    try {
+      let more;
+      if (button) {
+        button.click();
+        while (
+          !controller.signal.aborted &&
+          scholar.getCitationEntries().length <= current.length
+        ) {
+          await scholar.wait(400);
+        }
+        const next = document.getElementById("gsc_bpf_more");
+        more = Boolean(next && !next.disabled);
+      } else {
+        more = await scholar.fetchProfilePage(current, controller.signal);
+      }
+      if (controller.signal.aborted) return;
+      if (more) schedule();
+      else change("done");
+    } catch {
+      if (!controller.signal.aborted) change("stalled");
+    } finally {
+      clearTimeout(timeout);
+      if (state.controller === controller) state.controller = null;
+    }
+  }
+  schedule();
+};
 
 scholar.observeCitations = function () {
   const tableBody = document.getElementById("gsc_a_b");
@@ -2319,6 +2575,9 @@ scholar.appendCitationRank = function (entry, index) {
   );
   if (preprintBadge) {
     scholar.appendRankBadge(node, preprintBadge, entry);
+    scholar.addPublicationLookup(entry);
+    $(entry).addClass("ccf-ranked");
+    return;
   }
   const fetchFallbackRank = function () {
     const author = (data.authors[0] || "").split(/\s+/).pop() || "";
@@ -2350,6 +2609,9 @@ scholar.appendCitationRank = function (entry, index) {
       );
       if (preprintBadge) {
         scholar.appendRankBadge(node, preprintBadge, entry);
+        scholar.addPublicationLookup(entry);
+        $(entry).addClass("ccf-ranked");
+        return;
       }
       if (
         detailVenue &&

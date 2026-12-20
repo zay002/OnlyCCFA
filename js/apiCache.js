@@ -9,64 +9,40 @@ const expiresAfter = 86400000;
 
 const keyPrefix = "OnlyCCFA_";
 
-// clear all our items from the cache
-function clearItems() {
-  const keysToRemove = [];
-  for (let i = 0; i < localStorage.length; i++) {
-    const key = localStorage.key(i);
-    if (key.startsWith(keyPrefix)) {
-      keysToRemove.push(key);
+// Storage can be blocked or full on the host page.
+const fallbackCache = new Map();
+const apiCache = {
+  setItem(key, value) {
+    const item = { value, expires: Date.now() + expiresAfter };
+    try {
+      localStorage.setItem(keyPrefix + key, JSON.stringify(item));
+      fallbackCache.delete(key);
+    } catch {
+      if (fallbackCache.size >= 100)
+        fallbackCache.delete(fallbackCache.keys().next().value);
+      fallbackCache.set(key, item);
     }
-  }
-  keysToRemove.forEach((key) => localStorage.removeItem(key));
-}
-
-function isQuotaExceededError(err) {
-  return (
-    err instanceof DOMException && // everything except Firefox
-    (err.name === "QuotaExceededError" ||
-      // Firefox
-      err.name === "NS_ERROR_DOM_QUOTA_REACHED")
-  );
-}
-
-const apiCache = {};
-
-// save a key-value pair to cache
-apiCache.setItem = function (key, value) {
-  const prefixedKey = keyPrefix + key;
-  const now = new Date();
-  const item = { value: value, expires: now.getTime() + expiresAfter };
-
-  try {
-    localStorage.setItem(prefixedKey, JSON.stringify(item));
-  } catch (err) {
-    if (isQuotaExceededError(err)) {
-      clearItems();
+  },
+  getItem(key) {
+    try {
+      const item =
+        fallbackCache.get(key) ??
+        JSON.parse(localStorage.getItem(keyPrefix + key));
+      if (item && Number.isFinite(item.expires) && item.expires > Date.now())
+        return item.value;
+      if (!item) return null;
+    } catch {
+      // Ignore malformed entries.
     }
-  }
-};
-
-// get cached value of key
-apiCache.getItem = function (key) {
-  const prefixedKey = keyPrefix + key;
-
-  const itemStr = localStorage.getItem(prefixedKey);
-  if (itemStr == null) return null;
-
-  const now = new Date();
-  const item = JSON.parse(itemStr);
-
-  if (item == null || now.getTime() > item.expires) {
-    localStorage.removeItem(prefixedKey);
+    this.removeItem(key);
     return null;
-  }
-  return item.value;
-};
-
-// remove cached value for key
-apiCache.removeItem = function (key) {
-  const prefixedKey = keyPrefix + key;
-
-  localStorage.removeItem(prefixedKey);
+  },
+  removeItem(key) {
+    fallbackCache.delete(key);
+    try {
+      localStorage.removeItem(keyPrefix + key);
+    } catch {
+      /* Storage disabled */
+    }
+  },
 };

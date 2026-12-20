@@ -389,3 +389,24 @@
     600 12px/1.5 system-ui,
     sans-serif;
 }
+
+.onlyccfa-profile-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 12px 0 4px;
+  color: #42566f;
+}
+.onlyccfa-profile-stats strong {
+  font-size: 16px;
+  color: #173f70;
+  font-variant-numeric: tabular-nums;
+}
+.onlyccfa-profile [data-section="year"] button {
+  min-width: 84px;
+  padding-bottom: 6px;
+  background-image: linear-gradient(#6395cd, #6395cd);
+  background-position: left bottom;
+  background-repeat: no-repeat;
+  background-size: var(--share) 3px;
+}

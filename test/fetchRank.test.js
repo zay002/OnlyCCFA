@@ -270,3 +270,59 @@ assert.ok(
       badge.attrs?.["data-rank-value"] === "A类",
   ),
 );
+
+const select = vm.runInNewContext(source + ";selectDblpPublication", {});
+const venueHit = {
+  title: "A Study of Ranking.",
+  year: "2025",
+  venue: "SIGIR",
+  url: "https://dblp.org/rec/conf/sigir/Li25",
+  authors: { author: [{ text: "Alice Li 0001" }] },
+};
+const match = (items, formal = false) =>
+  select(
+    { hit: items.map((info) => ({ info })) },
+    "A study of ranking",
+    "Li",
+    "2024",
+    formal,
+  );
+const preprint = {
+  ...venueHit,
+  url: "https://dblp.org/rec/journals/corr/abs-2401-12345",
+  year: "2024",
+};
+assert.equal(match([preprint, venueHit]), venueHit);
+assert.equal(match([preprint], true), null);
+assert.equal(
+  match([{ ...venueHit, title: "A study of another ranking" }]),
+  null,
+);
+assert.equal(
+  match([{ ...venueHit, authors: { author: { text: "Bob Wu" } } }]),
+  null,
+);
+assert.equal(match([{ ...venueHit, year: "2026" }]), null);
+assert.equal(match([{ ...venueHit, year: "2026" }], true).year, "2026");
+assert.equal(match([venueHit, { ...venueHit, venue: "ACL" }]), null);
+assert.equal(
+  match([{ ...venueHit, url: "https://example.org/rec/conf/a/b" }]),
+  null,
+);
+
+const storage = {
+  getItem: () => "{broken",
+  removeItem() {},
+  setItem() {
+    throw new Error("blocked");
+  },
+};
+const cache = vm.runInNewContext(
+  fs.readFileSync("js/apiCache.js", "utf8") + ";apiCache",
+  { localStorage: storage },
+);
+assert.equal(cache.getItem("x"), null);
+cache.setItem("x", 42);
+assert.equal(cache.getItem("x"), 42);
+cache.removeItem("x");
+assert.equal(cache.getItem("x"), null);

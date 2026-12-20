@@ -39,7 +39,12 @@ ieeexplore.run = function () {
         }
       }, 100),
     );
-    observer.observe(document.body, { childList: true, subtree: true });
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    });
+    return;
   }
 
   setInterval(function () {

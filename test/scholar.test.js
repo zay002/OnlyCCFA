@@ -331,6 +331,15 @@ assert.strictEqual(
     JSON.stringify(fakeFilter.managedEntries.map((entry) => entry.id)),
     JSON.stringify(["zero", "low", "high"]),
   );
+  entries[0].querySelector = () => ({
+    textContent: "Smith - Journal, " + new Date().getFullYear(),
+  });
+  entries[2].querySelector = () => ({ textContent: "Smith - Journal, 2010" });
+  assert.equal(scholar.sortCurrentPageByCitations("annual"), true);
+  assert.deepEqual(
+    container.children.map((entry) => entry.id),
+    ["low", "high", "zero"],
+  );
   assert.strictEqual(scholar.sortCurrentPageByCitations("default"), true);
   assert.deepStrictEqual(
     container.children.map((entry) => entry.id),
@@ -993,8 +1002,8 @@ assert.strictEqual(
     },
     citationData.venue,
     citationData.url,
-  ).textContent,
-  "Preprint",
+  ),
+  null,
 );
 assert.strictEqual(
   scholar.getArxivPreprintBadge(
@@ -1526,4 +1535,114 @@ runAsyncTests().catch((error) => {
   setTimeout(() => {
     throw error;
   }, 0);
+});
+
+assert.equal(
+  scholar.annualCitations(
+    {
+      textContent: "Cited by 21",
+      querySelector: () => ({ textContent: "Li - Journal, 2024" }),
+    },
+    2026,
+  ),
+  7,
+);
+assert.equal(scholar.annualCitations({ querySelector: () => null }, 2026), -1);
+const mirrorKeys = scholar.deepKeys(
+  fakeResult("x", "https://arxiv.org/abs/2401.12345v2"),
+);
+assert.ok(
+  scholar
+    .deepKeys(fakeResult("x", "https://arxiv.org/pdf/2401.12345.pdf"))
+    .some((key) => mirrorKeys.includes(key)),
+);
+assert.equal(
+  scholar.getArxivPreprintBadge(
+    citationEntry,
+    "CVPR",
+    "https://arxiv.org/abs/2401.12345",
+  ),
+  null,
+);
+
+assert.equal(
+  scholar.extractYear("A Li - arXiv:2001.12345, 2020 - arxiv.org"),
+  "2020",
+);
+assert.equal(scholar.extractYear("A Li - arXiv:2001.12345"), "");
+
+// Control the profile timer without making requests or waiting in real time.
+async function testProfileExpansion() {
+  let rows = Array.from({ length: 20 }, () => ({}));
+  let clicks = 0;
+  const native = {
+    disabled: false,
+    click() {
+      clicks++;
+      rows = rows.concat(Array.from({ length: 100 }, () => ({})));
+      this.disabled = true;
+    },
+  };
+  const timers = new Map();
+  const doc = {
+    addEventListener() {},
+    querySelector: () => null,
+    querySelectorAll: () => rows,
+    getElementById: () => native,
+  };
+  const subject = vm.runInNewContext(source + ";scholar", {
+    window: {
+      location: { href: "https://scholar.google.com/citations?user=abc" },
+    },
+    URL,
+    AbortController,
+    document: doc,
+    setTimeout(fn, delay) {
+      timers.set(fn, delay);
+      return fn;
+    },
+    clearTimeout(fn) {
+      timers.delete(fn);
+    },
+  });
+  const tick = (delay) => {
+    const fn = Array.from(timers).find(([, ms]) => ms === delay)?.[0];
+    assert.ok(fn);
+    timers.delete(fn);
+    return fn();
+  };
+  subject.startProfileExpansion();
+  const state = subject.profileExpansion;
+  state.toggle();
+  assert.equal(timers.size, 0);
+  state.toggle();
+  await tick(1800);
+  assert.equal(clicks, 1);
+  assert.equal(rows.length, 120);
+  assert.equal(state.status, "done");
+  assert.equal(timers.size, 0);
+
+  native.disabled = false;
+  native.click = () => clicks++;
+  subject.startProfileExpansion();
+  const pending = tick(1800);
+  tick(15000);
+  tick(400);
+  await pending;
+  assert.equal(subject.profileExpansion.status, "stalled");
+  assert.equal(timers.size, 0);
+  assert.equal(clicks, 2);
+
+  doc.getElementById = () => null;
+  subject.fetchProfilePage = async (current) => {
+    assert.equal(current.length, 120);
+    return false;
+  };
+  subject.startProfileExpansion();
+  await tick(1800);
+  assert.equal(subject.profileExpansion.status, "done");
+}
+testProfileExpansion().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
 });

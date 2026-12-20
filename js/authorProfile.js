@@ -126,7 +126,18 @@ const authorProfile = {
         position = "first";
       }
     }
-    return { position };
+    const coauthors = new Map();
+    for (const person of slots) {
+      if (
+        !person.key ||
+        isOwner(person) ||
+        resemblesOwner(person) ||
+        /…|\.{2,}|^et al\b/i.test(person.name)
+      )
+        continue;
+      coauthors.set(person.id || person.key, person.name);
+    }
+    return { position, coauthors };
   },
 
   titlePhrases(title) {
@@ -180,9 +191,34 @@ const authorProfile = {
     const authors = this.readAuthors(entry, owner, isDblp);
     return {
       benchmarks,
+      year: this.readYear(entry, isDblp),
       phrases: this.titlePhrases(title),
       ...authors,
     };
+  },
+
+  readYear(entry, isDblp) {
+    const field = entry.querySelector(
+      isDblp ? 'cite [itemprop="datePublished"]' : ".gsc_a_y",
+    );
+    const value =
+      field?.getAttribute?.("content") ||
+      field?.textContent ||
+      (isDblp ? entry.getAttribute?.("data-year") : "");
+    return value?.match(/\b(?:19|20)\d{2}\b/)?.[0] || "";
+  },
+
+  profileStats(papers, year = new Date().getFullYear()) {
+    const stats = { A: 0, B: 0, C: 0, firstA: 0, recentA: 0 };
+    for (const paper of papers) {
+      if (!paper.rank) continue;
+      stats[paper.rank]++;
+      if (paper.rank === "A") {
+        if (paper.position === "first") stats.firstA++;
+        if (paper.year >= year - 4 && paper.year <= year) stats.recentA++;
+      }
+    }
+    return stats;
   },
 
   isPreprint(entry, isDblp) {
@@ -260,7 +296,14 @@ class AuthorProfilePanel {
           authorProfile.readPaper(entry, this.owner, this.isDblp),
         );
       }
-      return this.cache.get(entry);
+      const paper = this.cache.get(entry);
+      // Badges can arrive after the author and title have been cached.
+      const labels = Array.from(
+        entry.querySelectorAll?.(".ccf-rank") || [],
+        (node) => node.textContent,
+      ).join(" ");
+      paper.rank = labels.match(/\bCCF ([ABC])\b/)?.[1] || "";
+      return paper;
     });
     if (!this.panel) {
       const first = visibility[0].entry;
@@ -277,6 +320,17 @@ class AuthorProfilePanel {
     const cohort = papers.filter((_, index) => visibility[index].shouldShow);
     const roleMatches = cohort.filter((paper) => this.matchesRole(paper));
     const groups = [
+      ...authorProfile
+        .summarize(roleMatches, (paper) =>
+          paper.year ? [[paper.year, paper.year]] : [],
+        )
+        .sort((a, b) => b.key.localeCompare(a.key))
+        .map((group) => ({ ...group, type: "year" })),
+      ...authorProfile
+        .summarize(roleMatches, (paper) => paper.coauthors)
+        .filter((group) => group.papers.length >= 2)
+        .slice(0, 6)
+        .map((group) => ({ ...group, type: "coauthor" })),
       ...authorProfile
         .summarize(roleMatches, (paper) => paper.benchmarks)
         .filter((group) => group.papers.length > 1)
@@ -320,6 +374,10 @@ class AuthorProfilePanel {
     const button = event.target.closest("button[data-action]");
     if (!button) return;
     const { action, value } = button.dataset;
+    if (action === "expand") {
+      scholar.profileExpansion?.toggle();
+      return;
+    }
     if (action === "role") {
       this.role = value;
       this.selectedGroup = null;
@@ -347,7 +405,14 @@ class AuthorProfilePanel {
       this.role === "first" && !roles.first
         ? papers.filter((paper) => this.matchesRole(paper)).length
         : 0;
+    const expansion =
+      !this.isDblp &&
+      typeof scholar !== "undefined" &&
+      scholar.profileExpansion;
+    const stats = authorProfile.profileStats(visible);
     const signature = JSON.stringify([
+      stats,
+      expansion?.status,
       allPreprints,
       language,
       papers.length,
@@ -389,7 +454,8 @@ class AuthorProfilePanel {
     const section = (key, label, content, description) => {
       const details = create("details");
       details.dataset.section = key;
-      details.open = this.openSections.get(key) ?? true;
+      details.open =
+        this.openSections.get(key) ?? (key !== "year" || content.length <= 10);
       details.append(create("summary", label));
       if (description) details.append(create("small", description));
       const actions = create("div");
@@ -405,6 +471,18 @@ class AuthorProfilePanel {
       t("profileCoverage", { visible: visible.size, loaded: papers.length }),
     );
     status.setAttribute("aria-live", "polite");
+    if (expansion && expansion.status !== "done") {
+      if (expansion.status === "stalled")
+        status.append(" · " + t("profileStalled"));
+      const control = button(
+        "expand",
+        "",
+        t(expansion.status === "running" ? "profilePause" : "profileResume"),
+        false,
+      );
+      control.removeAttribute("aria-pressed");
+      status.append(" ", control);
+    }
     const roleButtons = create("div");
     roleButtons.className = "onlyccfa-profile-actions";
     const roleKeys = {
@@ -419,6 +497,20 @@ class AuthorProfilePanel {
       );
     }
     this.panel.replaceChildren(heading, status, roleButtons);
+    const summary = create("div");
+    summary.className = "onlyccfa-profile-stats";
+    for (const [label, count] of [
+      ["CCF A", stats.A],
+      ["CCF B", stats.B],
+      ["CCF C", stats.C],
+      [t("profileFirstA"), stats.firstA],
+      [t("profileRecent") + " · A", stats.recentA],
+    ]) {
+      const item = create("span", label + " ");
+      item.append(create("strong", String(count)));
+      summary.append(item);
+    }
+    this.panel.append(summary, create("small", t("profileScope")));
     if (allPreprints) {
       const badge = create("span", t("profilePreprintStar"));
       badge.className = "onlyccfa-profile-preprint-star";
@@ -434,25 +526,34 @@ class AuthorProfilePanel {
       );
     }
     for (const [type, label, note] of [
+      ["year", "profileYears"],
+      ["coauthor", "profileCoauthors"],
       ["topic", "profileTopics", "profileTopicsNote"],
       ["benchmark", "profileBenchmarks", "profileBenchmarksNote"],
     ]) {
       const matches = groups.filter((group) => group.type === type);
       if (!matches.length) continue;
+      const peak = Math.max(...matches.map((group) => group.papers.length));
       this.panel.append(
         section(
           type,
           t(label),
-          matches.map(({ key, name, papers }) =>
-            button(
+          matches.map(({ key, name, papers }) => {
+            const item = button(
               type,
               key,
               `${name} · ${papers.length}`,
               this.selectedGroup?.type === type &&
                 this.selectedGroup.key === key,
-            ),
-          ),
-          t(note),
+            );
+            if (type === "year")
+              item.style.setProperty(
+                "--share",
+                (100 * papers.length) / peak + "%",
+              );
+            return item;
+          }),
+          note ? t(note) : "",
         ),
       );
     }

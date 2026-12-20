@@ -137,157 +137,141 @@ function appendDblpRank(node, refine, type, site) {
   applyFilterAfterRankUpdate();
 }
 
-function fetchRank(node, title, authorA, year, site) {
-  const manifest = chrome.runtime.getManifest();
-  const version = manifest.version;
+function dblpWords(value) {
+  return String(value || "")
+    .normalize("NFKD")
+    .toLowerCase()
+    .replace(/\p{M}/gu, "")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+}
 
-  let query_url =
+// Never infer a venue from the first hit alone.
+function selectDblpPublication(hits, title, author, year, formalOnly = false) {
+  const expected = dblpWords(title),
+    surname = dblpWords(author).split(" ").at(-1);
+  if (!expected || !surname || !Array.isArray(hits?.hit)) return null;
+  const candidates = [];
+  for (const { info } of hits.hit) {
+    if (
+      !info ||
+      dblpWords(info.title) !== expected ||
+      !/^https:\/\/dblp\.org\/rec\/(conf|journals)\/[\w.-]+\/[\w.-]+$/.test(
+        info.url,
+      )
+    )
+      continue;
+    const raw = info.authors?.author;
+    const first = Array.isArray(raw) ? raw[0] : raw;
+    const names = dblpWords(first?.text ?? first)
+      .replace(/ \d{4}$/, "")
+      .split(" ");
+    if (names.at(-1) !== surname) continue;
+    const informal =
+      info.type === "Informal Publications" ||
+      info.url.includes("/journals/corr/");
+    const delta = Number(info.year) - Number(year);
+    if (
+      !/^\d{4}$/.test(info.year) ||
+      (year &&
+        (!Number.isFinite(delta) || delta < -1 || delta > (formalOnly ? 4 : 1)))
+    )
+      continue;
+    if (formalOnly && informal) continue;
+    candidates.push({
+      info,
+      score: (informal ? 10 : 0) + (year ? Math.abs(delta) : 0),
+    });
+  }
+  candidates.sort((a, b) => a.score - b.score);
+  if (!candidates.length || candidates[0].score === candidates[1]?.score)
+    return null;
+  return candidates[0].info;
+}
+
+function dblpSearchUrl(title, author) {
+  return (
     "https://dblp.org/search/publ/api?q=" +
-    encodeURIComponent(title + "  author:" + authorA) +
+    encodeURIComponent(title + "  author:" + author) +
     "&format=json&app=OnlyCCFA_" +
-    version;
+    chrome.runtime.getManifest().version
+  );
+}
 
-  let cached = apiCache.getItem(query_url);
-  // console.log("cached: ", cached);
+function fetchRank(node, title, authorA, year, site) {
+  if (!title || !authorA) return;
+  const url = dblpSearchUrl(title, authorA);
+  const cached = apiCache.getItem(url + "#" + year);
   if (cached) fetchFromCache(cached, node, title, authorA, year, site);
-  else fetchFromDblpApi(query_url, node, title, authorA, year, site);
+  else fetchFromDblpApi(url, node, title, authorA, year, site);
 }
 
 function fetchFromCache(cached, node, title, authorA, year, site) {
-  console.debug('fetch from cache: %s (%s) "%s"', authorA, year, title);
-
   let dblp_url = cached.dblp_url;
   let resp = cached.resp;
   let resp_flag = cached.flag;
   if (resp_flag === false) {
     return;
   }
-  // console.log("dblp_url: ", dblp_url);
-
-  //Find a new vul: rankDB lacks of `tacas` etc., but it does occur in file `dataGen`.
-  if (typeof dblp_url == "undefined" && resp_flag != false) {
-    let dblp_abbr = resp.hit[0].info.number;
-    if (typeof dblp_abbr != "undefined" && isNaN(dblp_abbr)) {
-      // console.log("dblp_abbr: ", dblp_abbr);
-    } else {
-      dblp_abbr = resp.hit[0].info.venue;
-    }
-
-    appendDblpRank(node, dblp_abbr, "abbr", site);
+  if (!dblp_url) {
+    const info = resp?.hit?.[0]?.info;
+    if (typeof info?.venue === "string")
+      appendDblpRank(node, info.venue, "abbr", site);
   } else if (dblp_url == "/journals/pacmpl/pacmpl") {
     // Process PACM PL conferences using centralized helper function
     dblp_url = processPacmPlJournal(resp);
 
     appendDblpRank(node, dblp_url, "url", site);
   } else {
-    // console.log("dblp_url is not empty");
     appendDblpRank(node, dblp_url, "url", site);
   }
 }
 
-function fetchFromDblpApi(query_url, node, title, authorA, year, site) {
-  console.debug('fetch from API: %s (%s) "%s"', authorA, year, title);
-  console.debug("query url: %s", query_url);
-
-  var xhr = new XMLHttpRequest();
-  xhr.open("GET", query_url, true);
-  var resp_flag = true;
-  xhr.onreadystatechange = function () {
-    if (xhr.readyState == 4) {
-      if (xhr.status && (xhr.status < 200 || xhr.status >= 300)) {
-        return;
-      }
-
-      var dblp_url = "";
-      var resp;
-      try {
-        resp = JSON.parse(xhr.responseText).result?.hits;
-      } catch (error) {
-        return;
-      }
-      if (!resp) {
-        return;
-      }
-      if (resp["@total"] == 0) {
-        apiCache.setItem(query_url, {
-          dblp_url: "",
-          resp: resp,
-          flag: false,
-        });
-        return;
-      } else if (resp["@total"] == 1) {
-        let url = resp.hit[0].info.url;
-        dblp_url = url.substring(
-          url.indexOf("/rec/") + 4,
-          url.lastIndexOf("/"),
-        );
-      } else {
-        var year_last_check = 0;
-        for (var h = 0; h < resp["@sent"]; h++) {
-          let info = resp.hit[h].info;
-
-          var cur_venue = info.type;
-          if (cur_venue == "Informal Publications") continue;
-
-          let author_1st;
-          if (Array.isArray(info.authors.author)) {
-            author_1st = info.authors.author[0].text;
-          } else {
-            author_1st = info.authors.author.text;
-          }
-          let year_fuzzy = info.year;
-          // Note: Author matching is temporarily disabled due to inconsistent
-          // author name formats from different platforms. We rely on title and
-          // year matching instead, which provides good enough accuracy for most cases.
-          if (
-            Math.abs(Number(year) - year_fuzzy) <= 1 &&
-            author_1st.toLowerCase().split(" ") &&
-            year_fuzzy != year_last_check
-          ) {
-            year_last_check = year_fuzzy;
-            let url = resp.hit[h].info.url;
-            let dblp_url_last_check = url.substring(
-              url.indexOf("/rec/") + 4,
-              url.lastIndexOf("/"),
-            );
-            if (year_fuzzy == year + 1) {
-              dblp_url = dblp_url_last_check;
-            } else if (year_fuzzy == year) {
-              dblp_url = dblp_url_last_check;
-              break;
-            } else {
-              if (dblp_url == "") {
-                dblp_url = dblp_url_last_check;
-              }
-            }
-          }
-        }
-      }
-      dblp_url = ccf.rankDb?.[dblp_url];
-      apiCache.setItem(query_url, {
-        dblp_url: dblp_url,
-        resp: resp,
-        flag: resp_flag,
-      });
-
-      //Find a new vul: rankDB lacks of `tacas` etc., but it does occur in file `dataGen`.
-      if (typeof dblp_url == "undefined" && resp_flag != false) {
-        let dblp_abbr = resp.hit[0].info.number;
-        if (typeof dblp_abbr != "undefined" && isNaN(dblp_abbr)) {
-        } else {
-          dblp_abbr = resp.hit[0].info.venue;
-        }
-        appendDblpRank(node, dblp_abbr, "abbr", site);
-      }
-      // Process PACM PL conferences using centralized helper function
-      else if (dblp_url == "/journals/pacmpl/pacmpl") {
-        dblp_url = processPacmPlJournal(resp);
-
-        appendDblpRank(node, dblp_url, "url", site);
-      } else {
-        appendDblpRank(node, dblp_url, "url", site);
-      }
+const pendingDblp = new Map();
+function fetchFromDblpApi(url, node, title, author, year, site) {
+  const key = url + "#" + year;
+  const apply = (record) =>
+    fetchFromCache(record, node, title, author, year, site);
+  if (pendingDblp.has(key)) {
+    pendingDblp.get(key).push(apply);
+    return;
+  }
+  const callbacks = [apply];
+  const xhr = new XMLHttpRequest();
+  xhr.open("GET", url, true);
+  xhr.timeout = 12000;
+  xhr.onreadystatechange = () => {
+    if (xhr.readyState !== 4) return;
+    pendingDblp.delete(key);
+    if (xhr.status < 200 || xhr.status >= 300) return;
+    let hits;
+    try {
+      hits = JSON.parse(xhr.responseText).result?.hits;
+    } catch {
+      return;
     }
+    if (!hits) return;
+    const info = selectDblpPublication(hits, title, author, year);
+    const record = info
+      ? {
+          flag: true,
+          dblp_url:
+            ccf.rankDb?.[
+              info.url.slice(
+                info.url.indexOf("/rec/") + 4,
+                info.url.lastIndexOf("/"),
+              )
+            ],
+          resp: { "@sent": 1, hit: [{ info }] },
+        }
+      : { flag: false };
+    apiCache.setItem(key, record);
+    callbacks.forEach((fn) => fn(record));
   };
-  xhr.send();
+  pendingDblp.set(key, callbacks);
+  try {
+    xhr.send();
+  } catch {
+    pendingDblp.delete(key);
+  }
 }

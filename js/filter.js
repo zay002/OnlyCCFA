@@ -183,6 +183,7 @@ const filter = {
           <select data-setting="citationSort">
             <option value="default">${t("sortDefault")}</option>
             <option value="desc">${t("sortCitationsDesc")}</option>
+            <option value="annual">${t("sortAnnual")}</option>
             <option value="asc">${t("sortCitationsAsc")}</option>
           </select>
         </label>
@@ -704,7 +705,8 @@ const filter = {
     }
 
     const language = this.settings?.language || "zh";
-    statsElement.textContent = onlyccfaI18n.t(language, "stats", stats);
+    const text = onlyccfaI18n.t(language, "stats", stats);
+    if (statsElement.textContent !== text) statsElement.textContent = text;
   },
 
   getStorageKey(siteConfig) {

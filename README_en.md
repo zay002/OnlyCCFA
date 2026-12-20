@@ -5,7 +5,7 @@
 
 <p align="center">
   <a href="https://github.com/zay002/OnlyCCFA">
-    <img alt="OnlyCCFA version" src="https://img.shields.io/badge/OnlyCCFA-v0.8.5.3-EA4AAA?logo=github&logoColor=%23EA4AAA">
+    <img alt="OnlyCCFA version" src="https://img.shields.io/badge/OnlyCCFA-v0.9.0-EA4AAA?logo=github&logoColor=%23EA4AAA">
   </a>
   <a href="https://chromewebstore.google.com/detail/onlyccfa/cgbjdimlhdcjinagiacapnkmhpjkeabh">
     <img alt="Chrome Web Store" src="https://img.shields.io/badge/Chrome%20Web%20Store-OnlyCCFA-4285F4?logo=googlechrome&logoColor=white">
@@ -22,7 +22,24 @@
 
 OnlyCCFA brings venue badges, author profile insights and bibliography tools into academic websites. Filter papers by CCF and other sources, inspect first-author papers and research topics, then export your selection as BibTeX.
 
+## Why OnlyCCFA exists
+
+**Our long-term goal is to accelerate the evolution of the academic system and expose deceptive practices by academic brokers.**
+
+When someone claims a paper was accepted at a top conference or lists it as a first-author publication, readers should be able to check the claim. OnlyCCFA helps them trace a preprint to a possible published version and compare the venue and author list with the original paper.
+
+Rankings, publication counts and coauthorship patterns alone cannot establish misconduct. Check the underlying records before drawing conclusions.
+
 ## Features
+
+### New in 0.9.0
+
+- **Automatic loading**. Google Scholar author profiles load additional records in batches. Pause or resume in the profile panel. Counts reflect loaded records. Loading stops on a timeout or verification challenge.
+- **Author profiles**. Google Scholar and DBLP show CCF A/B/C, first-author A and CCF A counts for the current and previous four calendar years for the filtered records. Select a year or frequent coauthor to filter. Select again to clear. Author lists can be truncated and abbreviations can be ambiguous.
+- **Find publication**. On Google Scholar preprints, look up a potential publication on DBLP by title and first-author surname. Check the linked candidate before citing it. The original record and BibTeX stay unchanged.
+- **Annual citations and deduplication**. Sort by citations divided by calendar years since publication, including the publication year. Unknown years sort last. Deep search keeps the first match by URL, DOI, arXiv ID or long title and first author.
+
+### More features
 
 - **First-author filtering**. On Google Scholar and DBLP author profiles, keep papers where the profile owner is listed first. Matching supports abbreviated names and works with CCF filters.
 - **Research topics and benchmarks**. Explore recurring phrases in paper titles and filter by recognized benchmark or dataset names.
@@ -56,7 +73,7 @@ Open a Google Scholar or DBLP author profile and select “First author only.”
 
 Install the store version for automatic browser updates. [Chrome Web Store](https://chromewebstore.google.com/detail/onlyccfa/cgbjdimlhdcjinagiacapnkmhpjkeabh)
 
-The current GitHub version is **0.8.5.3** and includes the author profile features above. Download and extract the ZIP, enable Developer mode at `chrome://extensions`, choose “Load unpacked,” and select the folder containing `manifest.json`. [Download 0.8.5.3](https://github.com/zay002/OnlyCCFA/releases/download/v0.8.5.3/OnlyCCFA-0.8.5.3.zip)
+[Download OnlyCCFA 0.9.0](https://github.com/zay002/OnlyCCFA/releases/download/v0.9.0/OnlyCCFA-0.9.0.zip) or build from source with `npm run package`. Extract the ZIP in `dist/` and load the folder at `chrome://extensions` in Developer mode. [Published releases](https://github.com/zay002/OnlyCCFA/releases)
 
 ## Data
 
@@ -65,6 +82,8 @@ OnlyCCFA keeps its badge data auditable and easy to revert, including CCF, CORE/
 Badges are search aids, not final academic judgments. Always follow the official standard required by your school, lab, funder or venue.
 
 ## Privacy
+
+Automatic loading requests additional records from Google Scholar. Selecting **Find publication** sends the paper title and first author’s surname to DBLP.
 
 OnlyCCFA runs locally in the browser. It does not require an account and does not collect search history. Language, filter preferences and panel position are stored in browser local storage. Batch BibTeX export contacts public metadata sources such as Crossref, arXiv, Google Scholar or Semantic Scholar only after the user starts the export.
 
