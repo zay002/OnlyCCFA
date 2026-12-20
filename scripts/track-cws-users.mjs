@@ -1,9 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
+import parseUserCount from "./parse-cws-users.js";
 
 const extensionUrl =
   process.env.CWS_EXTENSION_URL ||
-  "https://chromewebstore.google.com/detail/onlyccfa/cgbjdimlhdcjinagiacapnkmhpjkeabh";
+  "https://chromewebstore.google.com/detail/onlyccfa/cgbjdimlhdcjinagiacapnkmhpjkeabh?hl=en";
 const statsFile = process.env.CWS_STATS_FILE || "stats/cws-users.json";
 const svgFile = process.env.CWS_SVG_FILE || "assets/cws-users.svg";
 const statsTimeZone = process.env.CWS_STATS_TIME_ZONE || "Asia/Shanghai";
@@ -43,29 +44,6 @@ function escapeXml(value) {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
-}
-
-function parseUserCount(html) {
-  const source = String(html || "")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&#44;/g, ",");
-  const patterns = [
-    /"userCount"\s*:\s*"?([\d,]+)"?/i,
-    /"users"\s*:\s*"?([\d,]+)"?/i,
-    /([\d,]+)\s+users\b/i,
-  ];
-
-  for (const pattern of patterns) {
-    const match = source.match(pattern);
-    if (match) {
-      const count = Number(match[1].replace(/,/g, ""));
-      if (Number.isFinite(count) && count >= 0) {
-        return count;
-      }
-    }
-  }
-
-  throw new Error("Could not find Chrome Web Store user count in page HTML.");
 }
 
 async function fetchWithTimeout(url, timeoutMs) {
