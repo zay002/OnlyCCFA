@@ -6,6 +6,11 @@
   "manifest_version": 3,
   "default_locale": "en",
   "homepage_url": "https://github.com/zay002/OnlyCCFA",
+  "firefox:browser_specific_settings": {
+    "gecko": {
+      "id": "onlyccfa@zay002.github.io"
+    }
+  },
   "icons": {
     "16": "icon/16x16.png",
     "32": "icon/32x32.png",
